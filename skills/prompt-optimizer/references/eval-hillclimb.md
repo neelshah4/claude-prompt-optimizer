@@ -56,7 +56,9 @@ done-condition is one of the checks.
 5. **Baseline diagnostics.** Run the baseline twice. Same output must get the same
    verdict (grader consistency). Timeouts, API errors, and truncations are excluded and
    reported, not scored as failures. A case that fails on every replicate is a suspect
-   case or grader before it is a suspect system.
+   case or grader before it is a suspect system. When two designs are compared, list
+   the cases that flipped in each direction and run each case more than once: a break
+   can show in one run of two and vanish from the average.
 
 ## The loop
 

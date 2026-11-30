@@ -5,6 +5,17 @@ disclosure). Entries are historical records, reproduced verbatim: they describe 
 past pass did and are NOT current instructions. Do not edit a past entry to match
 current behavior.
 
+## Team-run step in the Long-Run Harness (2026-11-29, v2026.11.29)
+
+From three sources read on 2026-11-29: Anthropic's fold-subagents article, Anthropic's Fable 5.2 1,000-agent
+     post and mattpocock/skills. Long-Run Harness gains step 5 (team run: split by context, out-of-scope
+     line, one owner per file, claim-and-landed ledger, "infeasible" is a prediction). Eval Contract: a check
+     must be seen to fail on the fault and take expected values from an independent source; design
+     comparisons read which cases flipped and repeat each case. Rule 13 names the team step.
+     `references/completion-discipline.md` gains "Team runs" with kept and rejected items;
+     `references/eval-hillclimb.md` gains the flipped-cases line. No change to firing, the skip list or
+     either hook.
+
 ## Nudge hook: peer and side-session openings, opening-only legacy markers (2026-11-27, v2026.11.27)
 
 HOOK AUDIT (2026-11-27): transcripts showed the nudge firing on cross-session peer messages and side-session

@@ -5,6 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning is calendar-based (`YYYY.M.D`), matching the skill's own dated version
 string rather than imposing a semantic version it does not have.
 
+## [2026.11.29] - 2026-11-29
+
+### Added
+- Long-Run Harness step 5, the team run. When the work is split across agents, the block says to split by context, state what is out of scope in each brief, give each file one owner, keep a claim-and-landed ledger in the plan file, and treat an agent's "infeasible" verdict as a prediction that needs a bounded attempt before any scope is dropped. `references/completion-discipline.md` has a new "Team runs" section listing what was kept and rejected, with sources.
+
+### Changed
+- Eval Contract: a check written for the task is trusted only after it has been seen to fail on the fault, with expected values from a source other than the code under test. When two designs are compared, read which cases flipped and run each case more than once.
+- Rule 13 names the team step. Firing, the skip list and both hooks are unchanged.
+
 ## [2026.11.27] - 2026-11-27
 
 ### Changed

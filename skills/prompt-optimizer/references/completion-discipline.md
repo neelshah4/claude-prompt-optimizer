@@ -131,6 +131,35 @@ sending, or spending (standing autonomy rules); save the procedure after a good 
 | "Prose alone is not a boundary; configure tool rules" | Already the house position (Dynamic workflows Hard Rule, settings.json denies, Stop hooks). |
 | "Report measured usage only" | Narrow; Completion Contract Rule 2 already bars unmeasured numbers. |
 
+## Team runs
+
+Detail for Long-Run Harness step 5. Added 2026-11-29 from three sources fetched that
+day: Anthropic's "Building agents: When to fold subagents into your main agent loop"
+(2026-10-22), Anthropic's "Safely scaling multi-agent teams with Claude Fable 5.2"
+(2026-11-09), and the mattpocock/skills repository. The user's standing rules own when
+to delegate; this section only shapes what a team block says.
+
+| Item | Source | What the block carries |
+|---|---|---|
+| Split by context, not by problem type | Fold article | Each agent's piece needs little from the rest and returns a compact result. Chained steps stay in one loop, since each handoff is a lossy summary. |
+| Brief names what is out of scope | Skills repo | One out-of-scope line per brief, to stop gold-plating. |
+| Word cap and a source per finding | Skills repo | The return shape caps length and requires path:line, command output or URL on each finding, so the orchestrator can check it. |
+| Validate shared inputs once | Skills repo | A bad path or empty diff fails before the fan-out, not inside every agent. |
+| Claim before work; log what landed | Fable post, skills repo | A ledger in the plan file: piece, owner, claimed, landed, check result. |
+| One owner per file | Skills repo (the Fable post supports only own-branch pushes and a separate merge job) | Parallel writers never share a file; names two agents both touch are fixed in the brief. Parallel writers never merge, push or send; that happens once, from the orchestrator or the one agent it dispatches for it. |
+| "Infeasible" is a prediction | Fable post | Helpers wrote off 47 of 60 targets and the team then finished most. A bounded attempt comes first; an oversized piece is split; set-aside work is revisited. |
+| Done is what an outside checker accepts | Fable post | Already the outside-judge rule; restated so an agent's report is never the done signal. |
+| Fix rounds go to a fresh agent with the evidence | Skills repo | The repo uses a fresh implementer per ticket and per review-fix round. |
+
+**Rejected:**
+
+| Item | Why |
+|---|---|
+| The fold article's three conditions as the only gate for a subagent | Stricter than most coding sessions need. The user's own delegation rules stay, with split-by-context added as a test. |
+| A shared SQL database, sandbox VMs, tool-call classifiers | Infrastructure for a 1,000-agent team. The plan-file ledger and the harness's own permission modes cover this surface. |
+| Per-skill guards against subagents spawning subagents | The skills repo itself declines them: a prose guard costs tokens on every run and depends on the model obeying it. |
+| "Briefs never name file paths" | Written for tickets that sit for days. Briefs here run at once, and exact input paths are a standing rule. |
+
 ## Provenance
 
 `unlazy` v2 (github.com/Leonxlnx/unlazy, MIT), fetched 2026-08-22. Its thesis is that
