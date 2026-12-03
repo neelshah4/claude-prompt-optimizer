@@ -137,7 +137,12 @@ Detail for Long-Run Harness step 5. Added 2026-11-29 from three sources fetched 
 day: Anthropic's "Building agents: When to fold subagents into your main agent loop"
 (2026-10-22), Anthropic's "Safely scaling multi-agent teams with Claude Fable 5.2"
 (2026-11-09), and the mattpocock/skills repository. The user's standing rules own when
-to delegate; this section only shapes what a team block says.
+to delegate; this section only shapes what a team block says. Rows sourced "AMS" were
+added 2026-12-02 from "Agent Management Science: The New Science of Managing Agents"
+(Lattimer, Chong, Nandi et al., Agent Sciences Research Initiative, 2026-12-01,
+https://agent-sciences.org/blog/ams/) and its system specs at
+github.com/agent-sciences/systems. Its experiments use small models and at most 25
+problems per test, so these rows are priors, not settled results.
 
 | Item | Source | What the block carries |
 |---|---|---|
@@ -150,6 +155,10 @@ to delegate; this section only shapes what a team block says.
 | "Infeasible" is a prediction | Fable post | Helpers wrote off 47 of 60 targets and the team then finished most. A bounded attempt comes first; an oversized piece is split; set-aside work is revisited. |
 | Done is what an outside checker accepts | Fable post | Already the outside-judge rule; restated so an agent's report is never the done signal. |
 | Fix rounds go to a fresh agent with the evidence | Skills repo | The repo uses a fresh implementer per ticket and per review-fix round. |
+| Generate, search and judge blind | AMS (Finding 1) | Parallel agents in those roles get the inputs only, never the orchestrator's hypothesis or a peer's draft. With eight agents on 25 MathArena problems, pairs giving the same wrong answer rose from 11% working independently to 33% when each read a peer's work every turn. Build work on one chosen candidate stays coupled: one group of ten agents beat two groups of five on 14 of 18 ProgramLab tasks. |
+| Only the named output crosses a step boundary | AMS (prover spec) | A downstream agent gets the upstream result, not its transcript or the coordinator's commentary. The prover's explorers saw the proof teams' final findings, never their internal messages. |
+| Synthesis keeps disagreements; same-model agreement is one vote | AMS (review-a-draft spec; Finding 1) | The merge step lists where agents disagree instead of averaging it away. Agents on the same model share errors, so unanimity on an unchecked claim is settled by the outside judge, not by the count. |
+| Back up to an alternative when the approach is rejected | AMS (prover) | With several viable approaches and an outside judge, the ledger keeps the alternatives found while exploring. When the judge rejects the approach itself, not a local defect, the next round takes the next alternative or re-explores with the ruled-out list. On the 23 hardest ArXivMath problems, independent agents solved 35%, a coupled proof team alone 57%, and exploration plus proof teams plus an independent judge plus backtracking 78%. The three-round escalation to the user is unchanged. |
 
 **Rejected:**
 
@@ -159,6 +168,8 @@ to delegate; this section only shapes what a team block says.
 | A shared SQL database, sandbox VMs, tool-call classifiers | Infrastructure for a 1,000-agent team. The plan-file ledger and the harness's own permission modes cover this surface. |
 | Per-skill guards against subagents spawning subagents | The skills repo itself declines them: a prose guard costs tokens on every run and depends on the model obeying it. |
 | "Briefs never name file paths" | Written for tickets that sit for days. Briefs here run at once, and exact input paths are a standing rule. |
+| Intermittent peer reading as the default (AMS) | Reading a peer's work on 25% of turns kept most of the wrong-answer rise (25% of pairs, against 11% independent and 33% every turn). Blind-then-share is the kept rule. |
+| Automated search over team structures (AMS) | The post itself argues that autoresearch alone is unlikely to find structures that generalize; there is nothing to install. |
 
 ## Provenance
 

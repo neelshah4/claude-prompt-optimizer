@@ -66,7 +66,16 @@ done-condition is one of the checks.
    test transcripts.
 2. Read only train failures. Propose **one** focused change to **one** surface.
 3. Run both sets.
-4. **Keep** the change only if train and test both improve beyond run-to-run noise.
+4. **Keep** the change only if train and test both improve beyond run-to-run noise
+   and the gain survives a confirm run. Before the confirm run, name one discriminating
+   case, where the change and its parent must give different outputs, and write down the
+   predicted output. Then re-run the change and the parent on fresh replicates (at least
+   3 per case, new case order). Keep the change only if its gain on both sets exceeds one
+   standard error of the change-minus-parent difference across replicates and the
+   discriminating case comes out as predicted; a change that cannot name a discriminating
+   case is not kept. Reason: of 150 optimizer edits that had beaten their parents on
+   τ²-Bench, 22% kept an edge of one standard error on re-evaluation, 71% fell within
+   noise and 7% scored worse (AMS post, https://agent-sciences.org/blog/ams/, Finding 3).
    **Revert** if only train improves (overfitting) or if either set regresses.
 5. Log the round: change, train score, test score, cost per case, kept or reverted.
    A reverted change is not retried without a new reason. When two variants score
@@ -99,3 +108,46 @@ effort); harness code last.
   66% to 77%, then sat flat for many rounds. Root-cause sorting showed the content was
   present but the model reached for deprecated patterns; a table mapping old to new
   patterns, plus fixing ambiguous tasks and a self-contradicting grader, took it to ~88%.
+
+## Contrast and lever choice (Harness²)
+
+Read when a surface misbehaves but no case bank exists yet, or when choosing where a fix
+lands. Taken from Google Research's Harness² (github.com/google-research/harness2,
+`harness2/core/prompts.py`, read 2026-11-30; paper arXiv 2610.14224). Its runner drives
+OpenCode and Codex only, so the method is ported here as rules, not code.
+
+- **Variance between replicates is the signal.** Run the same real task 2–3 times on the
+  unchanged surface. Where every run did the same thing, the surface already decides the
+  behavior; where runs diverged (one wrote the file, one ran out of budget, one skipped a
+  step), the surface is leaving that decision to chance. Fix the divergence point, and
+  cite the run moment that motivates each edit. An edit with no cited moment is
+  speculation. This works without a grader, so it is the first move before a case bank exists.
+- **Split the edit by dimension.** How the agent works (procedure, tool use, scripts,
+  finishing) and what a practitioner knows (domain rules, artifact anatomy, checks) are
+  proposed separately and judged on their own runs. Test for the split: an edit that
+  would help just as much in a different profession is procedure; one that stops making
+  sense when the subject changes is domain.
+- **Cheapest lever first:** a skill with a narrow situation trigger, then a deterministic
+  script, then a subagent (only when its input is large and its answer small), then a hook
+  (the only lever the model cannot skip), and always-on text last: CLAUDE.md, a skill's or
+  agent's `description`, a SessionStart injection. Every always-on word is paid on every
+  run, and its commonest failure is a run that spends its budget and ships nothing. Added
+  always-on text pays for itself with a cut elsewhere.
+- **A skill exists only through its trigger.** In Claude Code that is the `description`
+  (and, for a routed skill, the routing line that names it). A body no trigger reaches is
+  dead weight; a trigger is a situation ("when reconciling figures that appear in both a
+  filing and a spreadsheet"), not a topic ("finance tasks").
+- **A harness never changes the deliverable's shape.** A rule that adds explanatory
+  columns, renames requested headers or surfaces working inside the artifact changes what
+  was asked for; visible reasoning belongs in the transcript.
+- **Keep-base is a result.** When no candidate's run beat the unchanged surface, change
+  nothing and log it. Unsupported adaptation costs context and buys nothing.
+- **Judge blind, keep the base in the pool.** The reviewer picks among anonymous outputs,
+  one of them from the unchanged surface, and reads what each produced, not only its
+  transcript. An edit whose skill never loaded or whose rule was ignored changed nothing.
+- **Record each edit's verdict:** `helped | hurt | no observed effect | confounded`, with
+  the run contrast. Adoption alone never proves an edit helped. At most one transferable
+  lesson per round, written as a cue, the lesson and its evidence; a lesson
+  resting only on confounded rows is narrowed or not written.
+- **Facts carried from an earlier task are hypotheses.** Re-verify a reused component's
+  workspace facts (a mapping, a threshold, a path) against the case in front of you.

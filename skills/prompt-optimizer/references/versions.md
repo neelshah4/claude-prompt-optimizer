@@ -5,6 +5,19 @@ disclosure). Entries are historical records, reproduced verbatim: they describe 
 past pass did and are NOT current instructions. Do not edit a past entry to match
 current behavior.
 
+## AMS team rules, confirm-run hillclimb, Harness² contrast (2026-12-02, v2026.12.2)
+
+From the Agent Management Science post (Agent Sciences Research Initiative, 2026-12-01,
+     agent-sciences.org/blog/ams/) and its system specs. Long-Run Harness step 5 and Rule 13: agents that
+     generate, search or judge in parallel run blind, only the named output crosses a step boundary, a
+     synthesis keeps disagreements, agreement among same-model agents counts as one vote, and when a judge
+     rejects the approach itself the next round takes the next alternative, which the block names. Eval
+     Contract, Rule 12 and `references/eval-hillclimb.md` loop step 4: a kept change survives a confirm run
+     on fresh replicates (beyond one standard error) with one discriminating case predicted first.
+     `references/completion-discipline.md` Team runs gains four kept and two rejected rows.
+     `references/eval-hillclimb.md` also gains "Contrast and lever choice", ported as rules from Google
+     Research's Harness² (2026-11-30). No change to firing, the skip list or either hook.
+
 ## Team-run step in the Long-Run Harness (2026-11-29, v2026.11.29)
 
 From three sources read on 2026-11-29: Anthropic's fold-subagents article, Anthropic's Fable 5.2 1,000-agent

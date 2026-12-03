@@ -5,6 +5,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning is calendar-based (`YYYY.M.D`), matching the skill's own dated version
 string rather than imposing a semantic version it does not have.
 
+## [2026.12.2] - 2026-12-02
+
+### Added
+- Team runs: agents that generate, search or judge in parallel run blind, getting the inputs but never the orchestrator's hypothesis or a peer's draft. Only the named output crosses a step boundary, a synthesis keeps disagreements instead of averaging them, and agreement among same-model agents counts as one vote.
+- Team runs: when a task has several viable approaches and an outside judge, the ledger keeps the alternatives found while exploring, and the block names which one runs next if the judge rejects the approach, instead of patching the same candidate.
+- Hillclimb: a round's winner is kept only after a confirm run on fresh replicates, with a gain beyond one standard error on both sets and one discriminating case predicted beforehand.
+- `references/eval-hillclimb.md` gains "Contrast and lever choice", rules ported from Google Research's Harness².
+
+### Source
+- "Agent Management Science: The New Science of Managing Agents", Agent Sciences Research Initiative, 2026-12-01 (https://agent-sciences.org/blog/ams/). Its experiments use small models and small problem sets, so `references/completion-discipline.md` records these rows as priors.
+
 ## [2026.11.29] - 2026-11-29
 
 ### Added

@@ -15,7 +15,7 @@ description: >-
   shorter), while a follow-up of 25 words or more with answers, decisions or
   new instructions fires; or a block longer than the answer. Emits a prompt
   block with a built-in eval. Supersedes any bundled/upstream variant.
-lastReviewed: 2026-11-29
+lastReviewed: 2026-12-02
 ---
 # Prompt Optimizer
 
@@ -535,11 +535,19 @@ they overlap:
 5. **Team run.** Only when the work is split across agents. Split by context: each
    agent's piece needs little from the rest and returns a compact result with a source
    on every finding, and work whose steps chain on each other's output stays in one
-   loop. Each brief states what is out of scope. One agent owns each file, and the plan
+   loop. Agents that generate, search or judge in parallel run blind (the inputs only,
+   never the orchestrator's hypothesis or a peer's draft); only the named output crosses
+   a step boundary; a synthesis keeps disagreements, and agreement among same-model
+   agents counts as one vote. Each brief states what is out of scope. One agent owns each file, and the plan
    file keeps a ledger where a piece is claimed before work and logged when it lands
    with its check result. An agent's "infeasible" verdict is a prediction: it needs a
    bounded attempt, and a piece too big for one agent is split, before any scope is
-   dropped. Detail: `references/completion-discipline.md` (Team runs).
+   dropped. When the task has several viable approaches and an outside judge, the ledger
+   keeps the alternatives found while exploring, and the block names which alternative
+   runs next if the judge rejects the approach; a judge's rejection of the approach
+   itself sends the next round to the next alternative, or back to exploring with the
+   ruled-out list, instead of patching the same candidate. Detail:
+   `references/completion-discipline.md` (Team runs).
 
 The `<eval>` checks run as the ledger described in the Eval Contract. The harness adds
 no schema element; on a short run it adds nothing.
@@ -575,8 +583,9 @@ whether the skill fires. Full protocol: `references/eval-hillclimb.md`.
   corrections, bug reports, 5–10 hand-written. Pick hard cases by human judgment, not
   by today's model's failures, and grade programmatically where the output is
   constrained. Confirm headroom first (baseline well under ~95%), then split train from
-  test and change one thing per round. Keep the change only when both sets improve;
-  revert when only train does. Stop after 2–3 flat rounds. At the stall, sort
+  test and change one thing per round. Keep the change only when both sets improve and
+  the gain survives a confirm run (fresh replicates, beyond one standard error, one
+  discriminating case predicted first); revert when only train does. Stop after 2–3 flat rounds. At the stall, sort
   leftovers into real defects and broken cases or graders. When two designs are
   compared, read which cases flipped, not only the score, and run each case more than
   once.
@@ -661,14 +670,16 @@ above are authoritative on their own.
 12. Eval Contract: every block carries `<eval>`. `check` mode (1–3 pass/fail checks,
     at least one with a named outside judge, run as the last step, tally in the closeout's
     Proof line) on every task; `hillclimb` mode (train/test split, one
-    change per round, keep only when both sets improve, stop after 2–3 flat rounds) by
+    change per round, keep only when both sets improve on a confirm run, stop after 2–3 flat rounds) by
     default on repeatable surfaces and Workflow runs. Content gate; never affects firing.
 13. Long-Run Harness: a run that may outlive one context or session gets preflight,
     bounded steps, a handoff note in the plan file, a check ledger, and a partial stop
     with the exact remaining work. Never weaken a check to get a pass; never retry an
     external write without checking whether the first landed. A run split across agents
-    adds the team step: split by context, one owner per file, a claim-and-landed ledger,
-    and no scope dropped on an agent's prediction. Content gate; never affects firing.
+    adds the team step: split by context, blind parallel generation and judging, one
+    owner per file, a claim-and-landed ledger, a move to the next alternative when a judge
+    rejects the approach, and no scope dropped on an agent's prediction. Content gate;
+    never affects firing.
 14. Depth Pass: on Document, ANALYSIS, CODE, RESEARCH-DESIGN, and system-engineering
     blocks, answer expert move, rawest material, methods and instruments, and outside
     judge, and write each answer into the element it changes. Deeper, not bigger: no new
