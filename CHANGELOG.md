@@ -5,6 +5,22 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning is calendar-based (`YYYY.M.D`), matching the skill's own dated version
 string rather than imposing a semantic version it does not have.
 
+## [2026.12.11] - 2026-12-11
+
+### Changed
+- The block's `<instructions>` element is now `<goal>`. On a small or single-pass task it states the outcome, reader, constraints and done condition in prose and leaves the method to the model. On a large or multi-stage deliverable (a manuscript, a grant or manuscript review, a deck, an analysis, a system build) it carries numbered stages, the check that closes each stage, and every repeating loop with its stop rule. The change follows Anthropic's December 2026 post on unhobbling agent harnesses.
+- `<critical>` is removed. `<goal>` opens on the one or two constraints whose violation most damages the deliverable.
+- The Stop hook accepts a block with `<goal>` and still accepts one with `<instructions>`, so older transcripts keep passing.
+- The closing Rules list is an index that points at the section holding each rule.
+
+### Added
+- A Large-build question tier (3 to 15 questions, in batches of at most four) for deliverables where a redo costs hours.
+- A gap floor on Document and Large-build work: every input the deliverable cannot be built without gets a question, even past the matrix count.
+- "Coverage before count": before the questions go out, scope, source material, format and length, reader and design choice are each either stated or asked.
+
+### Fixed
+- Display and Execute no longer contradicts the uncertainty loop, and the setup-recommender handoff checks that the skill it names is installed.
+
 ## [2026.12.2] - 2026-12-02
 
 ### Added

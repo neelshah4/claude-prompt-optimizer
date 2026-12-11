@@ -15,7 +15,7 @@ description: >-
   shorter), while a follow-up of 25 words or more with answers, decisions or
   new instructions fires; or a block longer than the answer. Emits a prompt
   block with a built-in eval. Supersedes any bundled/upstream variant.
-lastReviewed: 2026-12-02
+lastReviewed: 2026-12-11
 ---
 # Prompt Optimizer
 
@@ -39,20 +39,30 @@ working spec; a pure continuation or a micro-edit under 25 words gets none. A
 turn under 25 words gets a block only when it adds new substantive work.
 
 The output is an XML block mirroring Anthropic's Prompting 101 structure
-(task description → dynamic content → detailed instructions → assumptions →
-optional examples → reminder of critical points), plus a built-in eval:
+(task description → dynamic content → the goal and its constraints → assumptions →
+optional examples), plus a built-in eval:
 
 ```
 <optimized_prompt>
   <role>One sentence: who Claude is for this task and what the task is.</role>
   <inputs>Named placeholders for dynamic content as NAME: description lines
   (never nested tags), or "none".</inputs>
-  <instructions>
-    Numbered steps that add to the user's words: the success criterion, the
-    reader and what they know, the method and instrument, the order. A step
-    that only restates the request is cut. Format/length/tone constraints
-    go inline with the step they govern.
-  </instructions>
+  <goal>
+    The outcome the deliverable serves and why it matters, the reader and
+    what they know, the constraints (format, length, tone), and what done
+    looks like, opening on the one or two constraints whose violation most
+    damages the deliverable. A line that only restates the request is cut.
+    Scale the form to the work. A small or single-pass task (an email, a
+    short answer, one edit, an abstract, a memo, a bug fix) states ends only
+    and leaves the method to the model, even when a review pass follows the
+    draft. A large or multi-stage deliverable (a manuscript, a paper, a
+    grant or manuscript review, a deck, an analysis on a dataset, a skill
+    or system build, any long run) carries numbered stages by default: the
+    order of the work, the check that closes each stage, and every loop
+    that repeats (draft, review, revise until the named check passes;
+    hillclimb rounds) with its stop rule. A stage says what must be true
+    when it ends, not how to think inside it.
+  </goal>
   <assumptions>Each decision made without asking, one line each, including
   anything taken from memory rather than the current prompt; "none" when
   empty.</assumptions>
@@ -63,10 +73,6 @@ optional examples → reminder of critical points), plus a built-in eval:
   is the last step of the work; a check that cannot be run is not written.
   hillclimb adds: case source + count, grader type, train/test split,
   stop rule. See Eval Contract.</eval>
-  <critical>Restate AT MOST 2 of the hardest constraints — the two whose
-  violation most damages the deliverable (length cap, audience,
-  refuse-if-uncertain, format). Everything else lives in <instructions>.
-  Repetition at the end is load-bearing for long prompts.</critical>
 </optimized_prompt>
 ```
 
@@ -78,11 +84,11 @@ response to a firing prompt, above every other line. If no skip category
 applies, the response does not ship without it. Enforcement is external and
 deterministic, via the `Stop` hook `prompt-optimizer-stop-check.sh`, not a self-check.
 
-**The schema is closed.** Use exactly `<role>`, `<inputs>`, `<instructions>`,
-`<assumptions>`, `<eval>`, and `<critical>` as element names, plus `<examples>`
+**The schema is closed.** Use exactly `<role>`, `<inputs>`, `<goal>`,
+`<assumptions>`, and `<eval>` as element names, plus `<examples>`
 only when its gate fires. Never substitute `<task>`,
 `<context>`, `<constraints>`, or any other tag; never drop `<inputs>` (use
-literal "none"), `<instructions>`, `<assumptions>` (use literal "none"), or `<eval>` (one line on a trivial ask). Keep `<instructions>` terse on trivial Chat
+literal "none"), `<goal>`, `<assumptions>` (use literal "none"), or `<eval>` (one line on a trivial ask). Keep `<goal>` to a few lines on trivial Chat
 asks. If the whole block would run longer than the answer itself, that's a
 signal the prompt was trivial: skip the block (and likely the skill) rather than
 bloating a short reply.
@@ -206,7 +212,7 @@ User prompt arrives
 | GENERAL | Recommendations, comparisons, explanations, multi-step reasoning |
 
 WRITING, COMMUNICATION, DOCUMENT, and PRESENTATION tasks carry the mannered-prose and craft lines in
-`<instructions>` (see Refine).
+`<goal>` (see Refine).
 
 **Handoff protocol**: if the task activates another skill with its own intake or
 required pre-step, that skill runs first; prompt-optimizer then displays a
@@ -223,7 +229,7 @@ double-intake. Route by this selector:
 | Visual deliverable: deck, one-pager, poster, artifact, dashboard, chart, social/OG/email asset | the installed visual-design skill, if any (it runs its own pre-flight); otherwise draft inline |
 | Any deliverable that will name citations | clinical-citation-audit / citation-verification |
 | Drafting or editing a manuscript, abstract, grant narrative, reviewer response, IRB free text, or cover letter (the draft itself, not the review panel) | draft first, then `academic-writing-reviewer` if present, then writing-anti-ai |
-| Email, memo, Slack or chat reply, handoff note, README, executive summary | draft first, then `casual-writing-reviewer` if present, then writing-anti-ai |
+| Email, memo, Slack or chat reply, handoff note, README, executive summary | draft first, then `casual-writing-reviewer` if present and the reader is someone other than the user, then writing-anti-ai |
 | Broad grounded multi-source synthesis from scratch, such as "comprehensive/grounded report, survey, landscape, state-of-the-field on topic X," explore-an-unfamiliar-topic, cited long-form built from web sources | `deep-research` **if installed**, else run the sweep inline (see below) |
 
 When "review" is ambiguous (grant vs manuscript), pick by the artifact named:
@@ -255,12 +261,14 @@ intake cost up front. Chat answers are cheap to refine, so don't stall.
 
 | Channel | Signals | Min Q | Max Q |
 |---------|---------|-------|-------|
-| **Document / Artifact** | Creates .docx, .pdf, .pptx, .xlsx, .html deliverable; manuscript, abstract, grant aims, slide deck, poster, report; edits to files in a repo or config (skill, hook, script, settings, bug fix, push) | **1** | **5** |
+| **Document / Artifact** | Creates a .docx, .pdf, .pptx, .xlsx or .html deliverable that one sitting finishes: abstract, one-pager, memo, short report, a few slides; edits to files in a repo or config (skill, hook, script, settings, bug fix, push) | **1** | **5** |
 | **Chat** | Explanation, quick analysis, recommendation, code snippet, short answer that stays in conversation | **0** | **2** |
+| **Large build** | A manuscript or paper, a grant or a grant/manuscript review, a full deck or poster, manuscript-class analysis on a new dataset, a new skill, agent, workflow or system build, any deliverable expected to take more than one session | **3** | **15** |
 
-Presentation and Research-Design tasks are always Document channel, and so are
-repo and file-edit tasks (skill edits, bug fixes, config changes, push): the
-product is a changed file that costs a re-run to redo.
+Presentation and Research-Design tasks are never Chat: they are Document, or
+Large build when they match its row. Repo and file-edit tasks (skill edits, bug
+fixes, config changes, push) are Document: the product is a changed file that
+costs a re-run to redo. Where a task fits both rows, Large build wins.
 
 **Channel tiebreaker** (channel is the dominant question-count driver, so resolve
 it explicitly): share / send / post / file / deck / poster / one-pager /
@@ -300,14 +308,37 @@ Apply the **channel × score** matrix:
 |---------|--------------------------------|----------------------|------------------|
 | **Chat** | **0 Q** | **1 Q** | **2 Q** |
 | **Document / Artifact** | **1 Q** (content-extending) | **4 Q** | **5 Q** |
+| **Large build** | **3 Q** (content-extending) | **8 Q** | **12–15 Q** |
 
 > **Matrix note:** the Document/Artifact 13–15 band is a distinct cell, not a
 > rounding of "0 Q." It asks exactly **1 content-extending** question (emphasis /
-> framing / reviewer lens, per Phase 0.E), never a dimensional-gap question. Only
-> the Chat 13–15 cell goes to 0 Q.
+> framing / reviewer lens, per Phase 0.E). A dimension scored 1 is the Gap floor's
+> to ask, on top of this one. Only the Chat 13–15 cell goes to 0 Q.
 
 The prompt is already specified, so the question sharpens output direction
 rather than re-asking what the user already supplied.
+
+**Large build.** A redo here costs hours, so intake runs longer: 8–15 questions
+when gaps exist, in batches of at most four through the question tool, and
+when a specialist skill owns the intake its count governs. Classify as Large
+build by the deliverable, not by the length of the prompt.
+
+**Gap floor (Document and Large build).** The matrix count sizes the intake; it
+never excuses a gap, and the floor may take the total past the matrix count. Every dimension scored 1, and every input the deliverable cannot
+be built without (the data, the target journal or funder, the reader, the
+length limit, the choice between two designs), gets its own question before
+work starts. Gaps that do not fit the first batch go to the follow-up batch.
+A gap may be turned into an assumption only on Chat or after a user override,
+and it is then listed in `<assumptions>`.
+
+**Coverage before count (Document and Large build).** A batch that asks five
+questions about one thing still misses. Before sending the questions, check
+that each of these is either stated in the prompt or covered by a question:
+the scope (the whole job or one part of it), the source material and facts
+the deliverable rests on (which dataset, registry, prior document, exemplar),
+the format and length, the reader, and, when the task changes something that
+has two defensible designs, which design. A kind that is neither stated nor
+asked gets a question ahead of any second question on a kind already covered.
 
 Two-stage intake for changes to a standing system or a strategy: do the
 research first, present options A / B / status quo with pros and cons and a
@@ -324,7 +355,7 @@ cheaper to ask now than to regenerate later.
 list/show," "stop asking," "you decide," "proceed," "go ahead," "autonomously,"
 "keep going," or similar end the intake loop. A user-specified question count
 overrides the matrix in both directions. Precedence: user override, then the
-matrix count, then any capped-stop question (Refine, stop rule d), which never
+Gap floor, then the matrix count, then any capped-stop question (Refine, stop rule d), which never
 exceeds either. "Ask me 5–10," "quiz me" raise the cap; "just"-class lower it
 to 0 Q. A "just give me X" caps questions at 0 but
 does not by itself suppress firing; the skill still fires and shows the block,
@@ -364,11 +395,11 @@ The five dimensions:
   Name the outcome the deliverable serves, as a verb: a review deck is "get busy
   people to decide in 30 minutes", not "a deck". The block serves that outcome at
   the asked scope; a larger version goes in one sentence under the block.
-- **Order.** Do steps unfold in the order a human would naturally work
-  through this? Information needed first should appear first; downstream
+- **Order.** When `<goal>` carries stages, do they unfold in the order a human
+  would naturally work through this? On a prose goal, does the outcome lead? Information needed first should appear first; downstream
   steps should reference upstream context, not the reverse.
 
-**Drafting `<role>`/`<instructions>`** (model-agnostic techniques, full rationale
+**Drafting `<role>`/`<goal>`** (model-agnostic techniques, full rationale
 and sourcing in `references/versions.md`): give the reason, not only the
 request; lead with the outcome (biggest constraint and end state first);
 enumerate sparingly, one strong instruction beating a "don't do X, don't do Y"
@@ -390,7 +421,7 @@ lacks); state directives affirmatively; give `<role>` the job and what that prof
 an `<inputs>` slot for any exemplar rather than inventing one. These sharpen
 the block; they never expand it past what the task needs. **Remove all
 mannered prose.** On WRITING, COMMUNICATION, DOCUMENT, and PRESENTATION tasks (a
-deck's slide and speaker-note copy is prose), the generated `<instructions>` carry
+deck's slide and speaker-note copy is prose), the generated `<goal>` carry
 one line: "Remove all mannered prose: say what you mean, and use the literal
 phrase where one exists." One line, added once, exempt from the Economy pass. **Craft line.** The same tasks carry a
 second fixed line: "Lead with the point; open each sentence on what the
@@ -415,19 +446,20 @@ the Economy pass. Source: the writing-craft canon (Orwell, Williams, Zinsser, Pi
    missing input in `<inputs>` as a placeholder that carries the assumption the
    block runs on (`NAME: description (assumed: X)`), rather than shipping a thin
    block. It adds no question of its own: the Phase 0.D count and a user override
-   govern. An open matrix slot goes to the capped input before any other question;
+   govern. An open matrix slot goes to the capped input before any other question,
+   and on Document or Large-build work the Gap floor asks it when no slot is open;
    at 0 Q (Chat 13–15, or any "just"-class override), state the assumption and
    proceed. Scope to genuinely-missing input; gains plateau fast, so a 3rd pass is
    rarely needed.
 
-The loop runs on every triggered turn (Chat and Document alike). Because it
+The loop runs on every triggered turn (Chat, Document and Large build alike). Because it
 stops on convergence, an already-strong prompt resolves in a single pass, so
 "run it everywhere" self-limits. **Refinement is silent.** Show only the
 final `<optimized_prompt>` block, never the intermediate passes. Commit.
 
 ### Depth Pass
 
-**Content gate, not a trigger.** Fires inside an already-fired block on Document-channel,
+**Content gate, not a trigger.** Fires inside an already-fired block on Document and Large-build channel,
 ANALYSIS, CODE, RESEARCH-DESIGN, and skill/agent/hook-engineering tasks. It does not run
 on a Chat answer that stays a short reply. The aim is a deeper version of the task, not a
 bigger one: each answer replaces a weak step or sharpens `<inputs>` / `<eval>`, and adds no
@@ -457,9 +489,8 @@ under 200 ms") rather than "improve" or "do your best".
 
 **Size.** The pass edits; it does not add. Each answer replaces a vague clause or folds
 into a step that already exists, and the judge is a short tail on an existing check
-(`— judge: pytest exit code`), not a new sentence. Target at most 6 `<instructions>` steps
-on a Document block and 4 on Chat, one or two sentences each, unless the ask itself names
-more parts; `<eval>` stays at 1–3 one-line checks. A block that came out longer than the
+(`— judge: pytest exit code`), not a new sentence. Keep `<goal>` to a few lines on Chat and a short paragraph on a small Document task; a
+large or multi-stage deliverable carries as many numbered stages as the work has; `<eval>` stays at 1–3 one-line checks. A block that came out longer than the
 task needed fails Economy, so re-tighten it in the same pass.
 
 **Explicit cue.** When the user asks for a deeper version of a task or poses these four
@@ -488,11 +519,11 @@ still a pure continuation.
 
 **What it changes.** One sharpened line, then silence.
 
-1. **The done-condition is the final step.** The last numbered `<instructions>`
-   step IS the countable done-condition, replacing the generic verify step:
+1. **The done-condition is countable.** The done-condition in `<goal>` (the
+   last numbered stage when stages are present) IS the countable one, replacing a generic verify line:
    "all 47 files opened, count stated in the closeout," never "verify the
-   output." Add no step where one already exists; may be promoted into
-   `<critical>` when under-coverage is the dominant failure mode, a
+   output." Add no step where one already exists; may be moved to the first line
+   of `<goal>` when under-coverage is the dominant failure mode, a
    permission, never a mandate.
 2. **Report audit, behavioural, zero output.** Any count, tally, or
    percentage stated in the deliverable or closeout is re-measured at report
@@ -518,7 +549,7 @@ Workflow run, a sweep the Completion Contract caught, or a "keep going until don
 Adapted from Karpathy's autoresearch by way of a seven-layer harness prompt; what was
 kept and rejected is in `references/completion-discipline.md` (Long-run harness).
 
-When it fires, `<instructions>` carry these steps, folded into existing steps where
+When it fires, `<goal>` carries these as numbered stages, folded into existing stages where
 they overlap:
 
 1. **Preflight.** Confirm one known source or tool is readable before the long run
@@ -598,9 +629,10 @@ whether the skill fires. Full protocol: `references/eval-hillclimb.md`.
 ### Display and Execute
 
 1. Display the `<optimized_prompt>` block at the top of the response.
-2. Execute the task guided by the prompt. Deliver output below.
-3. If Document channel and post-answer uncertainty still >20%: ask
-   follow-up batch in the next turn before executing the deliverable.
+2. On Document or Large-build work where uncertainty is still above 20% after
+   the answers, or a gap-floor question is unanswered: ask the follow-up batch
+   and stop; the deliverable waits for the answers.
+3. Otherwise execute the task guided by the block and deliver the output below it.
 
 ### Setup-Recommender Handoff (large projects only)
 
@@ -608,7 +640,9 @@ Fires only on a CODE or repo-rooted ANALYSIS task in a large, ongoing codebase
 (git repo with a manifest and >50 source files, or multi-week/team/onboarding
 signals), once per repo per session, never when opted out. Read
 `references/setup-recommender.md` for the full four-condition gate and
-announcement line before firing, then invoke
+announcement line before firing, confirm
+`claude-code-setup:claude-automation-recommender` is in this session's skill list
+(when it is absent the gate does not fire), then invoke
 `claude-code-setup:claude-automation-recommender` via the Skill tool after the
 block and continue the original task. Say nothing when the gate does not fire.
 
@@ -627,70 +661,44 @@ above are authoritative on their own.
 
 ## Rules
 
-1. The `<optimized_prompt>` block appears at the top of the response to every human-typed
-   prompt that is not a hard skip, structured as the closed template with its `<assumptions>`
-   and `<eval>` elements (Output Rule). Follow-ups of 25 words or more fire; pure
-   continuations and micro-edits under 25 words do not.
-2. Question count is channel × score: Chat 0–2; Document 1–5 (1 only at
-   score ≥ 13, content-extending).
-3. Uncertainty override loop: if >20% uncertainty remains after the initial
-   questions on a Document task, ask a follow-up batch next turn (Phase 0.D).
-4. Memory inference penalty applies (3→2, 2→1) for memory-based dimensions; full
-   credit only for what's explicit in the current prompt (Phase 0.C).
-5. Defer to a specialist skill's own intake, then synthesize its output into the
-   `<optimized_prompt>` block (no double-intake). Full routing table and the
-   deep-research route-when / don't-route test: Phase 0.A Handoff selector.
-6. User override beats every rule above:
-   (a) "just do it" / "just give me" / "stop asking" / "you decide" / "proceed" /
-   "autonomously" → skip the intake questions, proceed with assumptions stated
-   explicitly. The block STILL fires (unless skip-listed).
-   (b) A user-named count ("ask me 5–10," "quiz me") → raises the question cap.
-   (c) "Just"-class defaults → lowers the count to 0 (but still fires).
+This list is an index. Each rule's full statement lives in the section named, and
+the section wins on any difference.
+
+1. Block at the top of the response to every human-typed prompt that is not a
+   hard skip, in the closed schema → Output Rule, Trigger Rules.
+2. Question count is channel × score with the gap floor: Chat 0–2, Document
+   1–5, Large build 3–15 → Phase 0.B–D.
+3. Follow-up batch while uncertainty stays above 20% on Document and Large-build
+   work → Phase 0.D, Display and Execute.
+4. Memory inference penalty → Phase 0.C.
+5. A specialist skill's intake runs first; no double-intake → Phase 0.A.
+6. User override beats every rule here: a "just do it"-class phrase ends the
+   questions and the block still shows; a named count raises or lowers the cap
+   → Phase 0.D.
 7. (Retired 2026-11-14: goal handoff removed.)
 8. End-of-turn closeout: when the user's standing instructions define a closeout
    format (for example three labelled lines, Result, Proof and Open, on a turn that
    changed a file or reports something done), use that format; otherwise close in
    1–2 sentences. Governs the prose after the deliverable, not the deliverable itself.
-9. Completion Contract is a CONTENT gate, never a trigger: it shapes what goes
-   inside an already-fired block and can never change whether the skill fires.
-   When it fires, the final `<instructions>` step is the countable
-   done-condition; derived numbers are re-measured at report time or labeled
-   unverified; partial coverage is declared. Canonical home: Completion Contract.
-10. Mannered-prose and craft lines: WRITING, COMMUNICATION, DOCUMENT, and PRESENTATION blocks
-    carry two fixed lines — "Remove all mannered prose: say what you mean, and
-    use the literal phrase where one exists," and "Lead with the point; open
-    each sentence on what the reader already holds and end it on the new item;
-    gloss every term of art for the named reader; prefer the short everyday
-    word." Neither affects firing.
-11. Reviewer ordering on WRITING, COMMUNICATION, and DOCUMENT tasks: register
-    reviewer (academic or casual) → writing-anti-ai → one receipt line,
-    `[writing: review <academic|casual|skipped> · anti-AI <verdict> · T<n>]`, under the block in the
-    response that carries the drafted prose (not above a draft that does not exist yet).
-    Neither affects firing.
-12. Eval Contract: every block carries `<eval>`. `check` mode (1–3 pass/fail checks,
-    at least one with a named outside judge, run as the last step, tally in the closeout's
-    Proof line) on every task; `hillclimb` mode (train/test split, one
-    change per round, keep only when both sets improve on a confirm run, stop after 2–3 flat rounds) by
-    default on repeatable surfaces and Workflow runs. Content gate; never affects firing.
-13. Long-Run Harness: a run that may outlive one context or session gets preflight,
-    bounded steps, a handoff note in the plan file, a check ledger, and a partial stop
-    with the exact remaining work. Never weaken a check to get a pass; never retry an
-    external write without checking whether the first landed. A run split across agents
-    adds the team step: split by context, blind parallel generation and judging, one
-    owner per file, a claim-and-landed ledger, a move to the next alternative when a judge
-    rejects the approach, and no scope dropped on an agent's prediction. Content gate;
-    never affects firing.
-14. Depth Pass: on Document, ANALYSIS, CODE, RESEARCH-DESIGN, and system-engineering
-    blocks, answer expert move, rawest material, methods and instruments, and outside
-    judge, and write each answer into the element it changes. Deeper, not bigger: no new
-    deliverable, and a scope-widening move is one sentence under the block. Shown above
-    the block only on an explicit cue. Content gate; never affects firing.
+9. Completion Contract → its section.
+10. Mannered-prose and craft lines on WRITING, COMMUNICATION, DOCUMENT and
+    PRESENTATION blocks → Refine.
+11. Reviewer ordering on WRITING, COMMUNICATION, and DOCUMENT tasks: when a
+    register reviewer runs it runs before writing-anti-ai, then one receipt line,
+    `[writing: review <academic|casual|skipped> · anti-AI <verdict> · T<n>]`, goes under
+    the block in the response that carries the drafted prose (not above a draft
+    that does not exist yet).
+12. Eval Contract → its section.
+13. Long-Run Harness → its section.
+14. Depth Pass → its section.
+
+Rules 9–14 are content gates: none of them changes whether the skill fires.
 
 ## Gotchas / Known Failure Modes
 
 Eighteen recurring misreadings of these rules, with the correction, are logged in
 `references/versions.md` ("Gotchas / Known Failure Modes, moved from SKILL.md").
-Read it when behavior seems off; the Rules list above is the authoritative statement.
+Read it when behavior seems off; the sections the Rules list indexes are the authoritative statement.
 
 ## Versions
 

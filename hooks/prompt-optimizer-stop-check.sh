@@ -280,7 +280,9 @@ try:
     # instructions. <eval> and <assumptions> are NOT required here and foreign tags are not
     # rejected: the gate set labels blocks by era (suggested_goal and no-eval blocks were valid
     # before 2026-09-28 / 2026-11-14), so a stricter check scores as false blocks on history.
-    PO_REQ = ("role", "inputs", "instructions")
+    # A block also needs one of GOAL_OR_INSTR: <goal> is the schema since 2026-12-11, <instructions> the old one.
+    PO_REQ = ("role", "inputs")
+    GOAL_OR_INSTR = ("goal", "instructions")
     
     def has_valid_block(text):
         # A real block is the INNERMOST <optimized_prompt>...</optimized_prompt> element (so a prose
@@ -290,7 +292,8 @@ try:
         # treated placeholders as open tags and false-blocked 3 of 549 valid real blocks.
         for m in re.finditer(r"<optimized_prompt>((?:(?!<optimized_prompt>).)*?)</optimized_prompt>", text or "", re.S):
             inner = m.group(1)
-            if all(re.search(r"<%s>.*?</%s>" % (t, t), inner, re.S) for t in PO_REQ):
+            if (all(re.search(r"<%s>.*?</%s>" % (t, t), inner, re.S) for t in PO_REQ)
+                    and any(re.search(r"<%s>.*?</%s>" % (t, t), inner, re.S) for t in GOAL_OR_INSTR)):
                 return True
         return False
 
@@ -310,7 +313,7 @@ try:
 
     if should_block:
         reason = ("This turn's human-typed prompt looks like a task (attachment-led, a pasted plan, or 25 words or more) but no "
-                  "valid optimized_prompt block (closed schema: role, inputs, instructions, assumptions, eval) was produced. Prepend the optimized_prompt "
+                  "valid optimized_prompt block (closed schema: role, inputs, goal, assumptions, eval) was produced. Prepend the optimized_prompt "
                   "block per the prompt-optimizer skill at the top of your continued response — "
                   "or, if a skip category genuinely applies, state which one in one line and finish.")
         # Compact separators to match target-artifacts.md §B verbatim ({"decision":"block",...}).

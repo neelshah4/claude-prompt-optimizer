@@ -39,10 +39,9 @@ A block at the top of the response to each prompt you type that carries a task, 
 <optimized_prompt>
   <role>Who Claude is for this task, and what the task is.</role>
   <inputs>Named placeholders for dynamic content, as NAME: description lines, or "none".</inputs>
-  <instructions>Numbered steps that add to your words: the success criterion, the reader, the method, the order.</instructions>
+  <goal>The outcome and why it matters, the reader, the constraints, and what done looks like. Prose on a small task; numbered stages with a check per stage and a stop rule per loop on a large one.</goal>
   <assumptions>Each decision made without asking, one line each, or "none".</assumptions>
   <eval>check or hillclimb, plus 1–3 pass/fail checks; at least one names its outside judge.</eval>
-  <critical>At most two constraints whose violation most damages the deliverable.</critical>
 </optimized_prompt>
 ```
 
@@ -67,23 +66,17 @@ One element is conditional: `<examples>` appears only when a worked example shar
   <role>You are a pediatric intensivist comparing volume-expansion strategies
   for early septic shock, for a colleague who will act on the answer.</role>
   <inputs>none</inputs>
-  <instructions>
-    1. State the current guideline position and its GRADE strength before
-       any mechanistic argument.
-    2. Compare albumin and crystalloid on the outcomes that change practice:
-       mortality, fluid balance, AKI, time to shock reversal.
-    3. Name where pediatric evidence is extrapolated from adults and say so
-       explicitly rather than smoothing it over.
-    4. Close with the specific patient phenotype, if any, where the choice
-       actually differs.
-  </instructions>
+  <goal>Do not promote an association to a causal claim, and label adult
+  data as adult data. The colleague needs to know whether the choice of fluid
+  changes outcomes that change practice (mortality, fluid balance, AKI, time
+  to shock reversal) and in which patient phenotype, if any, it differs. Give
+  the guideline position and its GRADE strength before any mechanistic
+  argument.</goal>
   <assumptions>The reader is a pediatric intensivist. No patient data was supplied,
   so this is an evidence summary, not a bedside recommendation.</assumptions>
   <eval>check: guideline and GRADE strength stated before mechanism; every
   adult-derived claim labeled adult; each cited recommendation matches the
   guideline text — judge: the guideline fetched this session.</eval>
-  <critical>Do not promote an association to a causal claim. Pediatric-first
-  evidence hierarchy — adult data is labeled as adult data.</critical>
 </optimized_prompt>
 ```
 
@@ -182,8 +175,13 @@ Question count comes from a channel × specification-gap matrix, not from a feel
 |---|---|---|---|
 | **Chat** | 0 questions | 1 | 2 |
 | **Document** | **1** (content-extending) | 4 | 5 |
+| **Large build** | **3** (content-extending) | 8 | 12–15 |
 
 The document 13–15 cell asks exactly one question, and it is not a gap question — it sharpens emphasis, framing, or reviewer lens. The prompt is already specified; the question improves direction.
+
+**Large build** covers a manuscript, a grant or a review of one, a full deck, a manuscript-class analysis, or a system build: a redo costs hours, so intake runs to 8–15 questions when gaps exist, in batches of at most four.
+
+**The gap floor.** On Document and Large-build work the count never excuses a gap: every input the deliverable cannot be built without gets its own question, even past the matrix count. Before the questions go out, the skill checks that scope, source material, format and length, reader, and any choice between two designs are each either stated in the prompt or asked.
 
 **The memory penalty.** A dimension that scores well only because Claude remembers a past conversation is downgraded (3→2, 2→1). You may be starting something new, and memory-based confidence is the kind that produces a fluent answer to last week's question.
 
@@ -247,7 +245,7 @@ These are the instruction-writing moves the skill applies when it drafts a block
 
 **Prefer the cheap reversible action to a prediction about it.** If the model could run the check, open the file, or read the value, write the step as that action and its observation — not as reasoning about what the result would probably be.
 
-**Restate what matters at the end.** Repetition at the close of a long prompt is load-bearing, which is why `<critical>` exists and why it is capped at two items. Three or more and none of them are critical.
+**Lead with what matters most.** `<goal>` opens on the one or two constraints whose violation most damages the deliverable. Three or more and none of them are critical. (Releases before 2026.12.11 restated them in a closing `<critical>` element; the goal-shaped block states them once, first.)
 
 ---
 
@@ -303,7 +301,7 @@ If you want real scored optimization, use DSPy or GEPA directly. This is a human
 
 ## Version
 
-`2026.12.2`, matching the skill's `lastReviewed: 2026-12-02`. This project uses calendar versioning because the skill itself is date-versioned. See [CHANGELOG.md](CHANGELOG.md).
+`2026.12.11`, matching the skill's `lastReviewed: 2026-12-11`. This project uses calendar versioning because the skill itself is date-versioned. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 

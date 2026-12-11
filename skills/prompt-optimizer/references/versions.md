@@ -5,6 +5,19 @@ disclosure). Entries are historical records, reproduced verbatim: they describe 
 past pass did and are NOT current instructions. Do not edit a past entry to match
 current behavior.
 
+## Goal-shaped block, Large-build tier, gap floor (2026-12-11, v2026.12.11)
+
+From Anthropic's post on unhobbling agent harnesses (claude.dev, 2026-12-08) and a prompt audit. `<instructions>`
+     becomes `<goal>`: ends only on small tasks; numbered stages, stage checks and loops with stop rules by default on
+     large or multi-stage deliverables. `<critical>` is removed and `<goal>` leads with the hardest constraints.
+     Test: 30 runs on Claude Opus, 5 tasks, 3 variants; hidden-test score 39/40 in every arm; blind judges' mean rank
+     2.6 for the goal block against 4.1 for the prior block, 8 ranks per arm (small n). Phase 0 gains a Large-build
+     channel (3 to 15 questions), a gap floor and "Coverage before count", after a review of 13 real under-asked
+     cases: 5 began with no question, and 8 asked 3 to 5 questions that never covered the missing kind of information.
+     An outside-model critic pass then fixed the Document and Large-build overlap, question-count precedence (user
+     override, gap floor, matrix), the Depth Pass channel list and the Order dimension's scope. The Stop hook accepts
+     `<goal>` and still accepts `<instructions>`. Rules cut to an index.
+
 ## AMS team rules, confirm-run hillclimb, Harness² contrast (2026-12-02, v2026.12.2)
 
 From the Agent Management Science post (Agent Sciences Research Initiative, 2026-12-01,

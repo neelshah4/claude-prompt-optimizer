@@ -21,7 +21,7 @@ prompt-optimizer then synthesizes:
   aims for an ML-based ventilator-weaning protocol in pediatric ARDS.</role>
   <inputs>Cohort details, model performance summary, feasibility data — to
   be supplied by user during drafting.</inputs>
-  <instructions>
+  <goal>
     1. Open with a one-paragraph storyboard establishing significance
        (mortality, weaning failure rates, current state-of-care gap).
     2. Structure 3 integrated-but-not-contingent aims: each independently
@@ -29,14 +29,13 @@ prompt-optimizer then synthesizes:
     3. For each aim include: hypothesis, approach summary, expected
        outcome, feasibility signal.
     4. Close with an impact statement framed in the reviewer's language.
-  </instructions>
+       Keep the reviewer-script lens throughout.
+  </goal>
   <assumptions>Mechanism R01 and a three-aim structure, from the grant-review skill's
   intake; no preliminary-data claims beyond what the user supplies.</assumptions>
   <eval>check. 1) Three aims, each with hypothesis, approach, outcome and
   feasibility signal. 2) No aim depends on another succeeding. — judge:
   grant-review panel read of the aims page.</eval>
-  <critical>Each aim must be independently fundable. Reviewer-script lens
-  throughout. No aim depends on another succeeding.</critical>
 </optimized_prompt>
 ```
 
@@ -57,18 +56,17 @@ dropping the total to **9** → 2 Q for Chat channel.
   <role>You are drafting a formal email from a junior faculty member to
   their division chief proposing a new informatics FTE.</role>
   <inputs>Division chief = busy executive reader; user's role = proposer.</inputs>
-  <instructions>
-    1. Lead with the ask in the opening sentence (BLUF).
-    2. Provide rationale in 2–3 sentences (clinical/operational impact,
-       not technical detail).
-    3. Close with a proposed next step (15-min meeting).
-  </instructions>
+  <goal>
+    Lead with the ask in the opening sentence (BLUF). Give the rationale in
+    2–3 sentences (clinical and operational impact, not technical detail).
+    Close with a proposed next step (15-min meeting). The email is done when
+    it is under 150 words, reads professional-collegial, and has no
+    throat-clearing preamble.
+  </goal>
   <assumptions>Audience = division chief, taken from memory of prior work, not
   from this prompt. Formal tone and a meeting request, from the two answers.</assumptions>
   <eval>check. 1) Word count under 150. 2) The ask appears in the first
   sentence. — judge: word-count tool.</eval>
-  <critical>Under 150 words. Professional-collegial tone. No throat-clearing
-  preamble.</critical>
 </optimized_prompt>
 ```
 
@@ -93,7 +91,7 @@ After the answer:
   abstract on Neuro-SPARK external validation in the ELSO registry.</role>
   <inputs>Cohort size, AUROC + 95% CI, comparison metrics vs. existing
   scores — supplied in the prompt.</inputs>
-  <instructions>
+  <goal>
     1. Background (≤80w): articulate the validation gap a [chosen-lens]
        reviewer cares about most.
     2. Methods (≤140w): cohort, derivation/validation split, comparator
@@ -102,21 +100,20 @@ After the answer:
        with existing scores. Lead with the strongest contrast.
     4. Conclusions (≤100w): emphasis chosen by user (e.g., external
        validity / deployment readiness / subgroup performance).
-  </instructions>
+    5. Stay at 500 words, with no references, and hold the chosen
+       reviewer lens across all four sections.
+  </goal>
   <assumptions>Reviewer lens = the user's pick; emphasis in Conclusions left to
   the user's data.</assumptions>
   <eval>check. 1) Word count 500 or under. 2) Every number traces to the
   supplied data. — judge: word-count tool and a re-read against the prompt's
   numbers.</eval>
-  <critical>500 words max. Structured (Background/Methods/Results/
-  Conclusions). No references. Reviewer lens consistent across all four
-  sections.</critical>
 </optimized_prompt>
 ```
 
 *If the user picks "Methods skeptic,"* the placeholders resolve concretely, e.g.
-instruction 1 becomes "Background (≤80w): articulate the derivation-vs-external-
-validation gap a **Methods skeptic** cares about most," and `<critical>` names
+stage 1 becomes "Background (≤80w): articulate the derivation-vs-external-
+validation gap a **Methods skeptic** cares about most," and the goal's last stage requires
 "Methods-skeptic lens consistent across all four sections." The block always
 ships with the chosen lens filled in, never the literal `[chosen-lens]` token.
 

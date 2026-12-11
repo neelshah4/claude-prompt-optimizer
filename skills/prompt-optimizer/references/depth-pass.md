@@ -47,7 +47,7 @@ blocks, 92 of them with `<eval>`), before this change:
 | Produce new knowledge (simulate a year from logs, find an unknown signal) | A project in itself, not a prompt clause. The premise test and the held-out judge cover the safe part. |
 | Assemble the crew | The multi-agent default in the owner's standing instructions already covers it; the pass keeps only "do what the specialist does", which it states for `<role>`. |
 | Self-efficacy history (Dantzig, Bannister, Linux) | Motivation for the human reader, not prompt content. |
-| A new schema element for depth | The schema is closed. Answers go into `<inputs>`, `<instructions>`, and `<eval>`; only an explicit cue shows them above the block. |
+| A new schema element for depth | The schema is closed. Answers go into `<inputs>`, `<goal>`, and `<eval>`; only an explicit cue shows them above the block. |
 
 ## The judged check
 

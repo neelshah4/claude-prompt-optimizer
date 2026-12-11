@@ -41,8 +41,8 @@ long enough, that a partial answer would still read as complete.
 
 ## Rule 1, the done-condition is the final step
 
-When the gate fires, the block's last numbered `<instructions>` step **is** the countable
-done-condition. It replaces the generic verify step that would otherwise be written, so
+When the gate fires, the block's last numbered `<goal>` stage **is** the countable
+done-condition. It replaces the generic verify stage that would otherwise be written, so
 the typical cost is zero added lines.
 
 Phrase it so a reader of the transcript alone can judge it.

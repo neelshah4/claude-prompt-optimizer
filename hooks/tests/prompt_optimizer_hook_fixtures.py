@@ -166,6 +166,11 @@ case_allow("allows a turn started by a ci-monitor-event",
 case_block("blocks a 30-word human follow-up with decisions and no block", [U(FOLLOW), A(NOBLOCK)])
 case_allow("allows the same follow-up when a closed-schema block is present", [U(FOLLOW), A(WITHBLOCK)], last=WITHBLOCK)
 case_block("blocks the same follow-up when the block carries only <role>", [U(FOLLOW), A(DEGENERATE)], last=DEGENERATE)
+GOALBLOCK = WITHBLOCK.replace("<instructions>", "<goal>").replace("</instructions>", "</goal>")
+case_allow("allows a closed-schema block that carries <goal>", [U(FOLLOW), A(GOALBLOCK)], last=GOALBLOCK)
+case_allow("allows an old-schema block that carries <instructions>", [U(FOLLOW), A(WITHBLOCK)], last=WITHBLOCK)
+NOGOAL = "<optimized_prompt>\n<role>x</role>\n<inputs>y</inputs>\n</optimized_prompt>\nDone."
+case_block("blocks a block with role and inputs but neither goal nor instructions", [U(FOLLOW), A(NOGOAL)], last=NOGOAL)
 PH = WITHBLOCK.replace("<inputs>none</inputs>", "<inputs>SKILL: skills/<name>/SKILL.md</inputs>")
 case_allow("allows a closed-schema block whose <inputs> holds a <name> placeholder", [U(FOLLOW), A(PH)], last=PH)
 PM = "I will put the <optimized_prompt> block first.\n\n" + WITHBLOCK
