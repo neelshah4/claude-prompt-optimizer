@@ -49,6 +49,8 @@ One element is conditional: `<examples>` appears only when a worked example shar
 
 **Every block carries an eval.** `<eval>` lists 1–3 yes/no checks that can be read off the output or a tool result ("script exits 0 on the sample", "≤ 300 words"), never a 1–5 quality scale, and the checks run as the last step of the work, with the tally stated in the closeout. At least one check names an outside judge, written `— judge: <what>`: something other than the model that made the output, such as a test run, a recompute from the raw data, a source fetched in the session, or a reviewer that did not write it. When no such judge exists, the block says so. When the thing being built runs again (a skill, prompt, agent, workflow, or pipeline), the mode is `hillclimb`: build cases from real use, split them into train and held-out test sets, change one thing per round, keep a change only when both sets improve, and stop after 2–3 flat rounds. The method follows Anthropic's post on automating eval design and hillclimbing; the full protocol is in `skills/prompt-optimizer/references/eval-hillclimb.md`.
 
+**Two content gates on larger work.** On Document and Large-build tasks the block's `<goal>` also states, one line each, what stays untouched (including any file or check that decides whether the work passes) and the plausible wrong reading of the request that the spec rules out; the `<eval>` checks are written as a user of the result would run them, and a blocker or a check that looks wrong is reported rather than worked around. On Large-build work only, after the intake answers, the skill then calls `EnterPlanMode` and presents the plan through `ExitPlanMode`, so file edits are held until you approve it; unattended runs (scheduled, headless, background, subagent) write the plan to a plan file and proceed. Neither gate changes whether the skill fires.
+
 **Deeper, not bigger.** On document, analysis, code, research-design, and skill-engineering tasks, the block answers four questions while it is drafted: what a top professional would do that the prompt does not ask for, the rawest material they would start from, the specific methods and tools they would use, and what besides the model or the user would show the result is right. Each answer replaces a vague step or sharpens `<inputs>` and `<eval>`; none adds a deliverable. Ask for "a deeper version" and the four answers appear above the block. The questions come from Felix Rieseberg's essay "How to be more ambitious: A tutorial for humans with models" (October 2026); `skills/prompt-optimizer/references/depth-pass.md` lists what was kept and what was left out.
 
 **The schema is closed.** Only these element names, ever. Invented tags and dropped `<inputs>` are bugs, not stylistic variation. The closure is what makes the block skimmable — you learn where to look once.
@@ -301,7 +303,7 @@ If you want real scored optimization, use DSPy or GEPA directly. This is a human
 
 ## Version
 
-`2026.12.11`, matching the skill's `lastReviewed: 2026-12-11`. This project uses calendar versioning because the skill itself is date-versioned. See [CHANGELOG.md](CHANGELOG.md).
+`2026.12.17`, matching the skill's `lastReviewed: 2026-12-17`. This project uses calendar versioning because the skill itself is date-versioned. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 

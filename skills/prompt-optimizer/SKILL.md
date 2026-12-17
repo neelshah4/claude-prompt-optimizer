@@ -15,7 +15,7 @@ description: >-
   shorter), while a follow-up of 25 words or more with answers, decisions or
   new instructions fires; or a block longer than the answer. Emits a prompt
   block with a built-in eval. Supersedes any bundled/upstream variant.
-lastReviewed: 2026-12-11
+lastReviewed: 2026-12-17
 ---
 # Prompt Optimizer
 
@@ -79,7 +79,7 @@ optional examples), plus a built-in eval:
 When the work is delegated, the block plus exact input paths is the brief the agent
 receives, after the contract block.
 
-**FIRST-RESPONSE GATE.** The `<optimized_prompt>` block goes at the very top of the
+**First-response gate.** The `<optimized_prompt>` block goes at the very top of the
 response to a firing prompt, above every other line. If no skip category
 applies, the response does not ship without it. Enforcement is external and
 deterministic, via the `Stop` hook `prompt-optimizer-stop-check.sh`, not a self-check.
@@ -187,9 +187,9 @@ still exist but lose every tie.
 
 ```
 User prompt arrives
-    → Trigger check (skip categories OVERRIDE the length trigger)
+    → Trigger check (a skip category takes precedence over the length trigger)
         → Phase 0: Classify type + channel + score gaps + ask questions
-        → Refine: bounded multi-dimension loop — fix ALL weak dimensions each
+        → Refine: bounded multi-dimension loop — fix every weak dimension each
           pass; ≤3 passes; stop on all-3 / convergence / capped (silent)
         → Display block + execute
         → Uncertainty loop: if >20% uncertainty remains, follow up
@@ -432,7 +432,7 @@ the Economy pass. Source: the writing-craft canon (Orwell, Williams, Zinsser, Pi
 **Each pass:**
 
 1. **Score** all five dimensions 1–3 (same rubric as Phase 0.C).
-2. **Revise every dimension scoring below 3 in the SAME pass**, not just the
+2. **Revise every dimension scoring below 3 in the same pass**, not just the
    single weakest; fixing them together avoids one quietly degrading another
    (adding Specificity bloats Economy).
 3. **Resolve trade-offs in favor of Alignment**, noting the tension
@@ -441,7 +441,7 @@ the Economy pass. Source: the writing-craft canon (Orwell, Williams, Zinsser, Pi
    (fold lists into referenced clauses) instead of deferring it.
 4. **Stop** when any holds: (a) all five score 3; (b) a pass yields no
    material improvement (convergence); (c) 3 passes completed; or (d)
-   **CAPPED, not converged**: a dimension cannot reach 3 because the input is
+   **capped, not converged**: a dimension cannot reach 3 because the input is
    absent and inventing it would fabricate. A capped stop names the
    missing input in `<inputs>` as a placeholder that carries the assumption the
    block runs on (`NAME: description (assumed: X)`), rather than shipping a thin
@@ -511,7 +511,7 @@ a sweep, audit, or inventory), or the deliverable states a count, tally, or
 percentage Claude must **derive** rather than quote. (2) **Silent under-coverage is
 possible:** multi-file/multi-artifact output, a long autonomous run, or a
 thoroughness cue. **Excluded:** the whole set fits in one short answer; the number
-bounds the OUTPUT, not the work (a length cap or a quantity to produce, versus a
+bounds the output, not the work (a length cap or a quantity to produce, versus a
 coverage set to sweep, "all 47 files"); or a specialist owns coverage via handoff.
 An explicit N fires only when it names what must be covered, never what is
 produced. A thoroughness cue raises strictness only; "resume, don't be lazy" is
@@ -520,7 +520,7 @@ still a pure continuation.
 **What it changes.** One sharpened line, then silence.
 
 1. **The done-condition is countable.** The done-condition in `<goal>` (the
-   last numbered stage when stages are present) IS the countable one, replacing a generic verify line:
+   last numbered stage when stages are present) is the countable one, replacing a generic verify line:
    "all 47 files opened, count stated in the closeout," never "verify the
    output." Add no step where one already exists; may be moved to the first line
    of `<goal>` when under-coverage is the dominant failure mode, a
@@ -626,13 +626,44 @@ whether the skill fires. Full protocol: `references/eval-hillclimb.md`.
   dose and its source"). It is exempt from the Economy pass and does not count toward the
   block-would-exceed-answer guard.
 
+### Scope and Check Lines
+
+**Content gate, not a trigger.** On Document and Large-build work `<goal>` also
+carries, one line each: what stays untouched and what is out of scope, including any
+file or check that decides whether the work passes; and the plausible wrong reading of
+the request that this spec rules out. The `<eval>` checks are written as a user of the
+result would run them (end to end; for a migration or refactor, old against new on the
+same input). During the work, a blocker or a check that looks wrong is reported, not
+worked around. This adds no approval step.
+
+### Plan Step
+
+**Content gate, not a trigger.** Fires inside an already-fired block on Large-build
+work only, after the intake answers and before any file changes. It does not fire on
+Chat or Document work, after a "just do it"-class override, when the session is
+already in plan mode or the user has approved a plan for this task (a specialist
+skill's intake included), or in an unattended run (scheduled, headless, background or
+subagent), where no one can approve: there the plan goes into the plan file and the
+work proceeds.
+
+Call the EnterPlanMode tool, read what the work touches (the files, the data, the
+prior version), and present the plan through ExitPlanMode, so the harness holds file
+edits until the user approves; a wrong direction caught here costs a minute instead of
+a run. Plan mode does not hold shell commands, so run none that change files while
+planning. Where the tool is not available, show the plan under the block and ask one
+approval question. The plan carries the stages in order with the check that closes
+each, the exact files or sections that will change, the Scope and Check lines, the
+decisions still open with a best guess for each, and what done means. The approved
+plan file is the live checklist (Long-Run Harness, stage 3).
+
 ### Display and Execute
 
 1. Display the `<optimized_prompt>` block at the top of the response.
 2. On Document or Large-build work where uncertainty is still above 20% after
    the answers, or a gap-floor question is unanswered: ask the follow-up batch
    and stop; the deliverable waits for the answers.
-3. Otherwise execute the task guided by the block and deliver the output below it.
+3. On Large-build work, run the Plan Step before any file changes.
+4. Otherwise execute the task guided by the block and deliver the output below it.
 
 ### Setup-Recommender Handoff (large projects only)
 
@@ -691,8 +722,10 @@ the section wins on any difference.
 12. Eval Contract → its section.
 13. Long-Run Harness → its section.
 14. Depth Pass → its section.
+15. Scope and Check Lines on Document and Large-build blocks → its section.
+16. Plan Step (plan mode before edits on Large-build work) → its section.
 
-Rules 9–14 are content gates: none of them changes whether the skill fires.
+Rules 9–16 are content gates: none of them changes whether the skill fires.
 
 ## Gotchas / Known Failure Modes
 

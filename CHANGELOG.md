@@ -5,6 +5,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning is calendar-based (`YYYY.M.D`), matching the skill's own dated version
 string rather than imposing a semantic version it does not have.
 
+## [2026.12.17] - 2026-12-17
+
+### Added
+- Plan Step (content gate, Large-build work only). After the intake answers, the skill calls `EnterPlanMode` and presents the plan through `ExitPlanMode`, so file edits are held until you approve it. It does not fire on Chat or Document work, after a "just do it" override, when plan mode is already on, or in unattended runs (scheduled, headless, background, subagent), which write the plan to a plan file and proceed.
+- Scope and Check Lines (content gate, Document and Large-build work). `<goal>` states what stays untouched, the wrong reading of the request that the spec rules out, and writes `<eval>` checks as a user of the result would run them; a blocker is reported, not worked around.
+
+### Changed
+- Capitalised emphasis outside the trigger and skip sections is rewritten as plain sentences.
+- No change to firing, the skip list or the hooks. The ideas follow Anthropic's post "Rethinking Claude Code best practices" (claude.dev). Testing: 30 runs across 5 tasks and 3 variants with two blind graders found every variant surfaced all planted traps (22 of 22), so there is no measured gain; the Plan Step is not yet verified on a live large task.
+
 ## [2026.12.11] - 2026-12-11
 
 ### Changed

@@ -5,6 +5,17 @@ disclosure). Entries are historical records, reproduced verbatim: they describe 
 past pass did and are NOT current instructions. Do not edit a past entry to match
 current behavior.
 
+## Plan Step, Scope and Check Lines (2026-12-17, v2026.12.17)
+
+From Anthropic's post "Rethinking Claude Code best practices" (claude.dev). Plan Step (Rule 16): on Large-build work
+     only, after intake, the skill calls EnterPlanMode and presents the plan through ExitPlanMode so edits are held
+     until the user approves; unattended runs write the plan to a plan file and proceed. Scope and Check Lines
+     (Rule 15): `<goal>` names what stays untouched, the wrong reading ruled out, and checks written as a user would
+     run them; a blocker is reported. Capitalised emphasis outside the trigger and skip sections is now plain
+     sentences. No change to firing, the skip list or the hooks. Test: 30 runs, 5 tasks, 3 variants, two blind
+     graders; every variant surfaced all planted traps (22 of 22), so no measured gain. The Plan Step is not yet
+     verified on a live large task.
+
 ## Goal-shaped block, Large-build tier, gap floor (2026-12-11, v2026.12.11)
 
 From Anthropic's post on unhobbling agent harnesses (claude.dev, 2026-12-08) and a prompt audit. `<instructions>`
