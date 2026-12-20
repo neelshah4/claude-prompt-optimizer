@@ -97,6 +97,13 @@ effort); harness code last.
   tool only the eval needs. Those do not carry to real use.
 - One metric per climb: accuracy, or cost at fixed accuracy. "Make it better" is not an
   objective.
+- In a review-and-revise loop, the reviser never sees the judge's score and is never told
+  to raise it, and the loop never rewards cutting or softening a limitation. PaperOrchestra
+  (Google, arXiv 2604.05018) added a "never explicitly state a limitation" rule after its
+  reviser gamed the reviewer score by listing missing baselines as limitations; a score the
+  reviser can see turns revision into score-chasing. A 2026-12-20 test on a manuscript
+  Discussion found the score-blind reviser with a claim-strength veto cut judge-counted
+  overclaims from 3.75 to 0.1, against 3.1 for the score-visible loop.
 
 ## Worked shapes
 

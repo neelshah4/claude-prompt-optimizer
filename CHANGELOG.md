@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning is calendar-based (`YYYY.M.D`), matching the skill's own dated version
 string rather than imposing a semantic version it does not have.
 
+## [2026.12.20] - 2026-12-20
+
+### Added
+- Eval guard against score-chasing (`references/eval-hillclimb.md`). In a review-and-revise loop the reviser never sees the judge's score, and the loop never rewards cutting or softening a limitation. Taken from the PaperOrchestra paper (arXiv 2604.05018), whose reviser gamed its reviewer score until a "never state a limitation" rule was added. No change to firing, the skip list, the schema or the hooks.
+
 ## [2026.12.17] - 2026-12-17
 
 ### Added

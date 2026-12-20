@@ -5,6 +5,15 @@ disclosure). Entries are historical records, reproduced verbatim: they describe 
 past pass did and are NOT current instructions. Do not edit a past entry to match
 current behavior.
 
+## Score-blind reviser guard (2026-12-20, v2026.12.20)
+
+One bullet added to "Guards against gaming the eval" in `references/eval-hillclimb.md`: the reviser in a
+     review-and-revise loop never sees or chases the judge's score, and the loop never rewards cutting a limitation.
+     Source: PaperOrchestra (arXiv 2604.05018). Test: one manuscript Discussion, 2 revise rounds, 12 blind Opus
+     pairwise judgments in both orders, 0 order flips; judge-counted overclaims 3.75 at baseline, 3.1 for the
+     score-visible loop, 0.1 for the score-blind loop with a claim-strength veto. One manuscript and same-model
+     judges, so the size of the gain is not established. No change to firing, the skip list or the hooks.
+
 ## Plan Step, Scope and Check Lines (2026-12-17, v2026.12.17)
 
 From Anthropic's post "Rethinking Claude Code best practices" (claude.dev). Plan Step (Rule 16): on Large-build work
