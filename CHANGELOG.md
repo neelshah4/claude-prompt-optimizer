@@ -5,6 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning is calendar-based (`YYYY.M.D`), matching the skill's own dated version
 string rather than imposing a semantic version it does not have.
 
+## [2026.12.23] - 2026-12-23
+
+### Removed
+- The Setup-Recommender handoff and `references/setup-recommender.md`. On large codebases it handed off to a skill from a separate plugin, and 90 days of the author's sessions never called it.
+
+### Fixed
+- The gotcha row on when to show the block (`references/versions.md`) said once per task, which contradicted the Output Rule. It now says every human-typed prompt that is not on the skip list, including follow-ups of 25 words or more.
+- No change to firing, the skip list, the schema, the question counts or the hooks.
+
 ## [2026.12.20] - 2026-12-20
 
 ### Added

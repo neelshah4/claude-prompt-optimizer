@@ -15,7 +15,7 @@ description: >-
   shorter), while a follow-up of 25 words or more with answers, decisions or
   new instructions fires; or a block longer than the answer. Emits a prompt
   block with a built-in eval. Supersedes any bundled/upstream variant.
-lastReviewed: 2026-12-20
+lastReviewed: 2026-12-23
 ---
 # Prompt Optimizer
 
@@ -664,18 +664,6 @@ plan file is the live checklist (Long-Run Harness, stage 3).
    and stop; the deliverable waits for the answers.
 3. On Large-build work, run the Plan Step before any file changes.
 4. Otherwise execute the task guided by the block and deliver the output below it.
-
-### Setup-Recommender Handoff (large projects only)
-
-Fires only on a CODE or repo-rooted ANALYSIS task in a large, ongoing codebase
-(git repo with a manifest and >50 source files, or multi-week/team/onboarding
-signals), once per repo per session, never when opted out. Read
-`references/setup-recommender.md` for the full four-condition gate and
-announcement line before firing, confirm
-`claude-code-setup:claude-automation-recommender` is in this session's skill list
-(when it is absent the gate does not fire), then invoke
-`claude-code-setup:claude-automation-recommender` via the Skill tool after the
-block and continue the original task. Say nothing when the gate does not fire.
 
 ## Feedback loop
 Found a missed edge case, a wrong-shaped output, or a rule that misfires?

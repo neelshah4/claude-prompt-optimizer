@@ -5,6 +5,13 @@ disclosure). Entries are historical records, reproduced verbatim: they describe 
 past pass did and are NOT current instructions. Do not edit a past entry to match
 current behavior.
 
+## Setup-Recommender handoff removed (2026-12-23, v2026.12.23)
+
+The Setup-Recommender Handoff section and `references/setup-recommender.md` are gone. They handed off to a skill from
+     a separate plugin, and 90 days of the author's sessions never called it. The gotcha row on when to show the block
+     contradicted the Output Rule and now agrees with it. No change to firing, the skip list, the schema, the question
+     counts or the hooks.
+
 ## Score-blind reviser guard (2026-12-20, v2026.12.20)
 
 One bullet added to "Guards against gaming the eval" in `references/eval-hillclimb.md`: the reviser in a
@@ -291,7 +298,7 @@ Instructions," arXiv 2312.16171, applied one-shot rather than as a search.
 
 | Thought | Reality |
 |---|---|
-| "Show the optimized block every turn." | It belongs at the top of the FIRST substantive response per task only. Re-displaying it on follow-up edits, clarifications, and continuations within the same task is the most common over-fire. |
+| "Show the optimized block every turn." | It goes out on every human-typed prompt that is not on the Skip list, follow-ups of 25 words or more included. It does not go out on bare continuations, edits under 25 words, status checks or agent reports. |
 | "Both this skill and the grant-review skill/manuscript-reviewer/icu-clinical-consult should run their intake." | No double-intake. The specialist skill runs its intake first; prompt-optimizer then synthesizes one `<optimized_prompt>` from the collected inputs (Handoff protocol). |
 | "Audience/Constraints are clear because I remember them from past chats." | Apply the memory inference penalty (3→2, 2→1). Only what's explicit in the current prompt earns full credit; the user may be starting something new. |
 | "Score 14, so skip questions." | For Document/Artifact channel even score 13+ asks 1 *content-extending* question (emphasis/framing/reviewer lens), not zero. Only Chat channel goes to 0 Q. |
