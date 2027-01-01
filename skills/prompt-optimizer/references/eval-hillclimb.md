@@ -14,7 +14,7 @@ goes up on cases the optimizer never looked at.
 
 | Mode | When | What it costs |
 |------|------|---------------|
-| `check` | Every triggered task. One-off deliverables: an email, an analysis, a deck, a code change. | 1–3 pass/fail checks, run once against the finished artifact as the last step of the work; the tally goes in the closeout's Proof line. A check that cannot be run is not written. |
+| `check` | Every triggered task. One-off deliverables: an email, an analysis, a deck, a code change. | 1–3 pass/fail checks, run once against the finished artifact as the last step of the work; each gets its own result line. A check that cannot be run is not written. |
 | `hillclimb` | The thing being built runs again: a skill, prompt, agent, tool description, hook, workflow script, pipeline, template, or extraction/classification step. Also any Workflow run, and any ask to optimize, iterate, improve, or make cheaper. | A case set, a grader, a baseline, then rounds until the score stalls. |
 
 A one-off with no case set cannot be hillclimbed: there is nothing to split and nothing
@@ -29,8 +29,8 @@ rows have a source URL", "word count ≤ 300", "script exits 0 on the sample fil
 aim names a primary endpoint". Never a 1–5 quality scale; a scale drifts run to run and
 cannot fail. At least one check names an outside judge (`— judge: <what>`): a tool
 run, a fetched source, a held-out set, or a reviewer that did not write the artifact;
-see `depth-pass.md`. Run the checks before the closeout and state the tally ("4/4 checks
-passed", or which failed and why). When the Completion Contract fires, its countable
+see `depth-pass.md`. Run the checks before the closeout and give each its own result line
+(SKILL.md, Result Lines). When the Completion Contract fires, its countable
 done-condition is one of the checks.
 
 ## Building a `hillclimb` eval

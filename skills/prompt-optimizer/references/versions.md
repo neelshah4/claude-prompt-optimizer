@@ -5,6 +5,16 @@ disclosure). Entries are historical records, reproduced verbatim: they describe 
 past pass did and are NOT current instructions. Do not edit a past entry to match
 current behavior.
 
+## Card in place of the block, result lines, claim check (2027-01-01, v2027.1.1)
+
+The full block is written to a file and the reply opens with a three-line card, 75 words at most. Each `<eval>` check
+     gets one result line in the closeout, and a pass quotes its real output. `hooks/check_claims.py` compares those
+     lines with the session record. The schema, triggers, skips and question counts are unchanged.
+     Tried and left out: a closing step that guessed the next five messages and did the safe ones. On real sessions
+     kept aside it cut the share of next messages still needed by 2.4 points (95% interval -1.6 to 7.3), and the
+     guesses missed the real message in 39 of 60 jobs. Also left out: a second model reading each reply in the Stop
+     hook, which sent back 22 of 68 true replies and took about 5 seconds each time.
+
 ## Setup-Recommender handoff removed (2026-12-23, v2026.12.23)
 
 The Setup-Recommender Handoff section and `references/setup-recommender.md` are gone. They handed off to a skill from

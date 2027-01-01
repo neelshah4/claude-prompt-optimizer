@@ -5,6 +5,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning is calendar-based (`YYYY.M.D`), matching the skill's own dated version
 string rather than imposing a semantic version it does not have.
 
+## [2027.1.1] - 2027-01-01
+
+### Changed
+- Replies open with a three-line card (Decided for you, How it's checked, Full instructions), 75 words at most, in place of the full block. The block is written to a file in the session's scratchpad folder and keeps its schema.
+- The closeout gives one result line per check (`Passed:`, `Failed:`, `Not run:`, `Still running:`) in place of a tally. A pass quotes the output that decided it. Chat answers that built, changed or sent nothing carry no result lines and no closeout labels.
+- The nudge hook asks for the card and the result lines. The Stop hook accepts a filed block when its card is shown.
+
+### Added
+- `hooks/check_claims.py`. The Stop hook uses it to compare result lines with the session record and sends a mismatch back once. Any error allows the reply.
+- `hooks/tests/claim_check_fixtures.py`, 41 cases.
+
+### Tested
+- On 29 real replies kept aside, each used twice: 56 of 58 planted false results were stopped, and 1 of 58 true ones was. The two misses overstated output that was real.
+- Two blind judgments on each of 41 real requests against v2026.12.27: 32 wins, 13 ties, 37 losses, so answer quality is about even. Median words before the answer fell from 142 to 57. Median reply time rose from 16 to 24 seconds.
+- Not yet run on macOS or on Python 3.9.
+- No change to firing, the skip list, the schema or the question counts.
+
 ## [2026.12.23] - 2026-12-23
 
 ### Removed

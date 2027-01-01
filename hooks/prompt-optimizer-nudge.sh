@@ -38,7 +38,7 @@ fi
 
 emit() {
   cat <<'JSON'
-{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"[prompt-optimizer] Invoke the prompt-optimizer skill first on every human-typed prompt unless it matches a Skip category (greeting, bare ack, bare yes/no, status check, single deterministic command, pure continuation or micro-edit under 25 words, single-fact lookup, bare definition, block longer than the answer). A follow-up of 25 words or more that carries answers, decisions or new instructions fires. Put its optimized_prompt block at the top of the response. When uncertain, fire."}}
+{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"[prompt-optimizer] Invoke the prompt-optimizer skill first on every human-typed prompt unless it matches a Skip category (greeting, bare ack, bare yes/no, status check, single deterministic command, pure continuation or micro-edit under 25 words, single-fact lookup, bare definition, block longer than the answer). A follow-up of 25 words or more that carries answers, decisions or new instructions fires. Write the full optimized_prompt block to a scratchpad file, then open the reply that ends the turn with its card, above the result: three lines starting **Decided for you:**, **How it's checked:**, **Full instructions:** (the file path). On a job that built, changed or sent something, close with one line per check starting Passed:, Failed:, Not run: or Still running:, each pass quoting its real output in backticks. When uncertain, fire."}}
 JSON
 }
 

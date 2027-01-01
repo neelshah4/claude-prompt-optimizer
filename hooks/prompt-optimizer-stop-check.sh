@@ -35,6 +35,8 @@
 
 input=$(cat)
 
+PO_HOOK_DIR=$(dirname "$0")
+export PO_HOOK_DIR
 CLAUDE_PO_STOP_INPUT="$input" python3 <<'PY'
 import os, re, json, string, sys
 
@@ -59,8 +61,29 @@ last_assistant_msg = data.get("last_assistant_message", "") or ""
 if not isinstance(last_assistant_msg, str):
     last_assistant_msg = ""
 
+def claim_problems(entries):
+    """Results the reply claims that the record does not show (check_claims.py). [] on any error."""
+    try:
+        sys.path.insert(0, os.environ.get("PO_HOOK_DIR", ""))
+        import check_claims
+        return check_claims.review(entries, last_assistant_msg), check_claims.reason
+    except Exception:
+        return [], None
+
 # --- Step 3: loop guard FIRST (mandatory; issue #55754). ------------------------------------
+# A reply is sent back at most once. If the second version still claims a result nothing produced,
+# the turn ends and the user is told in one line; it never blocks again.
 if stop_hook_active:
+    try:
+        if (os.environ.get("CLAUDE_PO_STOP_DISABLE") != "1" and os.path.isfile(transcript_path)
+                and os.path.getsize(transcript_path) <= 64_000_000):
+            with open(transcript_path, encoding="utf-8", errors="replace") as fh:
+                left, _ = claim_problems([json.loads(l) for l in fh if l.strip()])
+            left = [p for p in left if "result line for" not in p]
+            if left:
+                sys.stdout.write(json.dumps({"systemMessage": "Unproved check: " + "; ".join(left)}, ensure_ascii=False))
+    except Exception:
+        pass
     allow()
 
 # --- Step 4: subagent guard. Never block a dispatched subagent (we register Stop, not SubagentStop). ---
@@ -225,11 +248,19 @@ try:
             if win >= TAIL_MAX:
                 allow()
             win = min(win * 4, TAIL_MAX)
+    # Claimed check results are compared with the record on every finished reply, including one
+    # that follows a helper's hand-back, because long jobs report there.
+    problems, to_reason = claim_problems(entries)
+    if problems:
+        sys.stdout.write(json.dumps({"decision": "block", "reason": to_reason(problems)},
+                                    ensure_ascii=False, separators=(",", ":")))
+        sys.exit(0)
     if user_idx == -1 or turn_started_nonhuman:
         allow()
 
     # 7b. All assistant text this turn + the terminal tool_use name.
     assistant_text = ""
+    filed_text = ""
     last_tool_use_name = ""
     for e in entries[user_idx + 1:]:
         if not isinstance(e, dict) or e.get("type") != "assistant":
@@ -239,6 +270,11 @@ try:
         if isinstance(content, list):
             for b in content:
                 if isinstance(b, dict) and b.get("type") == "tool_use":
+                    # The full block may be written to a file, with only the card shown.
+                    for k, v in (b.get("input") or {}).items():
+                        at = v.find("<optimized_prompt>") if isinstance(v, str) else -1
+                        if -1 < at < 400 and (k == "command" or not v[:at].strip() or v.lstrip().startswith("#")):
+                            filed_text += v + "\n"
                     nm = b.get("name", "")
                     if nm:
                         last_tool_use_name = nm
@@ -297,7 +333,8 @@ try:
                 return True
         return False
 
-    block_present = has_valid_block(assistant_text) or has_valid_block(last_assistant_msg)
+    block_present = (has_valid_block(assistant_text) or has_valid_block(last_assistant_msg)
+                     or has_valid_block(filed_text))
     lam_ends_q = last_assistant_msg.strip().endswith("?")
     tool_terminal_defer = last_tool_use_name in TERMINAL_TOOLS
 
@@ -313,14 +350,24 @@ try:
 
     if should_block:
         reason = ("This turn's human-typed prompt looks like a task (attachment-led, a pasted plan, or 25 words or more) but no "
-                  "valid optimized_prompt block (closed schema: role, inputs, goal, assumptions, eval) was produced. Prepend the optimized_prompt "
-                  "block per the prompt-optimizer skill at the top of your continued response — "
+                  "valid optimized_prompt block (closed schema: role, inputs, goal, assumptions, eval) was produced. Write the optimized_prompt "
+                  "block to a scratchpad file per the prompt-optimizer skill and open your continued response with its card — "
                   "or, if a skip category genuinely applies, state which one in one line and finish.")
         # Compact separators to match target-artifacts.md §B verbatim ({"decision":"block",...}).
         # (target-artifacts.md is archived, not live — see
         # (internal backup, not published)/target-artifacts.md.)
         sys.stdout.write(json.dumps({"decision": "block", "reason": reason},
                                     ensure_ascii=False, separators=(",", ":")))
+        sys.exit(0)
+
+    # A block that was only filed leaves its decisions unseen unless the card is shown.
+    shown = (assistant_text + "\n" + last_assistant_msg).replace("\u2019", "'")
+    if has_valid_block(filed_text) and "<optimized_prompt>" not in shown and not (
+            "decided for you:" in shown.lower() and "full instructions:" in shown.lower()):
+        sys.stdout.write(json.dumps({"decision": "block", "reason": "The instructions were written to a file but the card "
+            "was not shown. Reply with the card only, at most 75 words: three lines starting **Decided for you:**, "
+            "**How it's checked:** and **Full instructions:** (the file's path). Do not repeat the answer."},
+            ensure_ascii=False, separators=(",", ":")))
         sys.exit(0)
 
     allow()

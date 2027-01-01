@@ -15,7 +15,7 @@ description: >-
   shorter), while a follow-up of 25 words or more with answers, decisions or
   new instructions fires; or a block longer than the answer. Emits a prompt
   block with a built-in eval. Supersedes any bundled/upstream variant.
-lastReviewed: 2026-12-23
+lastReviewed: 2027-01-01
 ---
 # Prompt Optimizer
 
@@ -32,8 +32,8 @@ Sharpen the user's request through structured refinement before execution.
 
 ## Output Rule
 
-Display the optimized prompt at the top of the response to each **human-typed
-prompt** that is not a hard skip. A follow-up of 25 words or more that carries
+Write the full block to a file, work from it, and show only the **card** at the top of
+the response to each **human-typed prompt** that is not a hard skip (see The Card). A follow-up of 25 words or more that carries
 answers, decisions or new instructions gets a block that compiles them into the
 working spec; a pure continuation or a micro-edit under 25 words gets none. A
 turn under 25 words gets a block only when it adds new substantive work.
@@ -79,10 +79,46 @@ optional examples), plus a built-in eval:
 When the work is delegated, the block plus exact input paths is the brief the agent
 receives, after the contract block.
 
-**First-response gate.** The `<optimized_prompt>` block goes at the very top of the
-response to a firing prompt, above every other line. If no skip category
-applies, the response does not ship without it. Enforcement is external and
-deterministic, via the `Stop` hook `prompt-optimizer-stop-check.sh`, not a self-check.
+### The Card
+
+The reader needs the decisions and the checks, not the whole specification, so the
+full block goes one step away and the card is all that shows:
+
+1. **Write the block to a file first.** The first tool call of a firing turn writes the
+   complete `<optimized_prompt>` block, every element, to `prompt-<two-or-three-words>.md` in
+   the session's scratchpad folder (`$TMPDIR` or `/tmp` when there is none), never in the
+   user's project. Write it out in full: it is the working spec, and a block that is only
+   thought about guides the work less.
+2. **The reply that ends the turn opens with the card**, above the result, the draft or the
+   answer, whether the turn took one step or fifty. On a job longer than a few minutes, show
+   it once more, before the work starts. At most 75 words, in plain sentences, no
+   XML, exactly these three lines and a rule:
+
+   ```
+   **Decided for you:** <each choice made without asking that the user might want to change,
+   most consequential first, separated by semicolons; "nothing" when empty>
+   **How it's checked:** <each eval check in everyday words, with its judge>
+   **Full instructions:** <the file's path>
+   ---
+   ```
+
+   A filed block with no card is a hidden decision, and the Stop hook sends it back.
+   The card replaces the block on screen and nothing else. The answer below it is as full, as
+   specific and as complete as it would be under a displayed block: every part of the
+   message answered in the user's order, the most useful point first, no remark about files,
+   checks or process.
+3. Leave out of the card anything the user already said; restating the request is not a
+   decision. An assumption taken from memory is always in it.
+4. **No file tool (claude.ai chat):** draft the full block before answering, show the first
+   two card lines, and give the block when asked for the "full instructions".
+5. "Show the full prompt", or any request for an optimized prompt as the product, prints
+   the block itself.
+
+**First-response gate.** The card opens the reply that ends the turn, above every other
+line, and the block behind it is a complete one. If no skip category
+applies, the response does not ship without them. Enforcement is external and
+deterministic, via the `Stop` hook `prompt-optimizer-stop-check.sh`, which accepts the
+block in the reply or in the file, not a self-check.
 
 **The schema is closed.** Use exactly `<role>`, `<inputs>`, `<goal>`,
 `<assumptions>`, and `<eval>` as element names, plus `<examples>`
@@ -191,7 +227,8 @@ User prompt arrives
         → Phase 0: Classify type + channel + score gaps + ask questions
         → Refine: bounded multi-dimension loop — fix every weak dimension each
           pass; ≤3 passes; stop on all-3 / convergence / capped (silent)
-        → Display block + execute
+        → Show card, write full block to its file, execute
+        → Run checks → result lines and closeout
         → Uncertainty loop: if >20% uncertainty remains, follow up
 ```
 
@@ -215,8 +252,8 @@ WRITING, COMMUNICATION, DOCUMENT, and PRESENTATION tasks carry the mannered-pros
 `<goal>` (see Refine).
 
 **Handoff protocol**: if the task activates another skill with its own intake or
-required pre-step, that skill runs first; prompt-optimizer then displays a
-synthesized `<optimized_prompt>` block from the collected inputs. No
+required pre-step, that skill runs first; prompt-optimizer then files a
+synthesized `<optimized_prompt>` block from the collected inputs and shows its card. No
 double-intake. Route by this selector:
 
 | Signal | Hand off to (before intake) |
@@ -358,7 +395,7 @@ overrides the matrix in both directions. Precedence: user override, then the
 Gap floor, then the matrix count, then any capped-stop question (Refine, stop rule d), which never
 exceeds either. "Ask me 5–10," "quiz me" raise the cap; "just"-class lower it
 to 0 Q. A "just give me X" caps questions at 0 but
-does not by itself suppress firing; the skill still fires and shows the block,
+does not by itself suppress firing; the skill still fires and shows the card,
 proceeding without a clarifying question.
 
 #### E. Question Banks by Task Type
@@ -394,7 +431,7 @@ The five dimensions:
 - **Alignment.** Does it match what the user actually needs, not what's easy?
   Name the outcome the deliverable serves, as a verb: a review deck is "get busy
   people to decide in 30 minutes", not "a deck". The block serves that outcome at
-  the asked scope; a larger version goes in one sentence under the block.
+  the asked scope; a larger version goes in one sentence under the card.
 - **Order.** When `<goal>` carries stages, do they unfold in the order a human
   would naturally work through this? On a prose goal, does the outcome lead? Information needed first should appear first; downstream
   steps should reference upstream context, not the reverse.
@@ -469,7 +506,7 @@ While drafting, answer four questions and write each answer into the element it 
 
 1. **Expert move.** What would a top professional in this field do here that the prompt
    does not ask for? Fold it in when it stays inside the asked scope. When it would widen
-   the scope, say so in one sentence under the block and do the task as asked.
+   the scope, say so in one sentence under the card and do the task as asked.
 2. **Rawest material.** Start from the least-digested source Claude can reach, and name it
    in `<inputs>`: the full source over a summary, screenshot, or fetch digest; the rows over
    the summary table; the logs, transcripts, and logged corrections over a description of
@@ -494,8 +531,8 @@ large or multi-stage deliverable carries as many numbered stages as the work has
 task needed fails Economy, so re-tighten it in the same pass.
 
 **Explicit cue.** When the user asks for a deeper version of a task or poses these four
-questions, the pass runs on any channel, and the four answers go directly above the block,
-one or two lines each. The block is then the rewritten prompt the user asked for, so the
+questions, the pass runs on any channel, and the four answers go directly below the card,
+one or two lines each, with the block itself printed under them. The block is then the rewritten prompt the user asked for, so the
 block-would-exceed-answer guard does not apply. Without the cue the pass is silent and
 only its results show.
 
@@ -525,7 +562,7 @@ still a pure continuation.
    output." Add no step where one already exists; may be moved to the first line
    of `<goal>` when under-coverage is the dominant failure mode, a
    permission, never a mandate.
-2. **Report audit, behavioural, zero output.** Any count, tally, or
+2. **Report audit, behavioural.** Any count, tally, or
    percentage stated in the deliverable or closeout is re-measured at report
    time from the artifact or tool output, or labeled unverified, evidenced in
    the closeout sentence CLAUDE.md already requires. Scope: numbers derived
@@ -591,8 +628,8 @@ whether the skill fires. Full protocol: `references/eval-hillclimb.md`.
 - **`check` mode (every task).** 1–3 pass/fail checks derived from the success
   criteria, each answerable from the artifact or a tool output: "script exits 0 on the
   sample", "≤ 300 words", "every row cites a source". No 1–5 scales. Running them is
-  the last step of the work; the tally goes in the closeout's Proof line ("3/3 checks
-  passed", or which failed). A check that cannot be run is not written. When the
+  the last step of the work; every check gets its own result line in the closeout
+  (Result Lines, below). A check that cannot be run is not written. When the
   Completion Contract fires, its countable done-condition is one of the checks.
   On a long or multi-artifact run, keep the checks as a ledger (requirement | pass /
   fail / unresolved | evidence | correction): evidence is a path, a source link, or
@@ -607,6 +644,23 @@ whether the skill fires. Full protocol: `references/eval-hillclimb.md`.
   task is trusted only after it has been seen to fail on the fault (pass, planted
   failure, pass), and its expected values come from a source other than the code under
   test.
+- **Result Lines (every finished job).** The closeout gives one line per check, under the
+  Proof label when the user's format has one, in the order of `<eval>`: `- Passed: every
+  number matches its source (`34 of 34 matched`)`. The four openings are `Passed:`,
+  `Failed:`, `Not run:` and `Still running:`. Say the check in plain words. After `Passed:`
+  put, in backticks, the few words of output that decided it, copied exactly from the tool,
+  test or reviewer that ran; never a tidied or retyped version, and never text you printed
+  yourself. Quote enough to show which check it came from (`== B lint 0`, not `0`), and when
+  a check printed nothing quotable, run it so that it prints its result. For a check made by
+  eye on a screenshot, quote a reviewer's words or write `Not run:` and say what you saw.
+  The line claims no more than the check did, and every number in it is in the quote or the
+  request. A check only partly run is `Not run:`. `Not run:` says why in a few words and is
+  always acceptable; a pass nothing produced is not. Any count elsewhere ("2 of 3 checks
+  passed") agrees with the lines. The Stop hook compares each line with the record and sends
+  a mismatch back. **A Chat answer gets none of this:** when nothing was built, changed or
+  sent, and the prompt file was the only thing written, the reply is the card and then the
+  answer, with no Result, Proof or Open labels, no result lines and no closing status line.
+  Apply the checks silently and fix what they find.
 - **`hillclimb` mode (default for repeatable surfaces).** Fires when the thing built
   runs again (skill, prompt, agent, tool description, hook, workflow script, pipeline,
   template, extraction step), on any Workflow run, and on any optimize / iterate /
@@ -650,7 +704,7 @@ Call the EnterPlanMode tool, read what the work touches (the files, the data, th
 prior version), and present the plan through ExitPlanMode, so the harness holds file
 edits until the user approves; a wrong direction caught here costs a minute instead of
 a run. Plan mode does not hold shell commands, so run none that change files while
-planning. Where the tool is not available, show the plan under the block and ask one
+planning. Where the tool is not available, show the plan under the card and ask one
 approval question. The plan carries the stages in order with the check that closes
 each, the exact files or sections that will change, the Scope and Check lines, the
 decisions still open with a best guess for each, and what done means. The approved
@@ -658,12 +712,13 @@ plan file is the live checklist (Long-Run Harness, stage 3).
 
 ### Display and Execute
 
-1. Display the `<optimized_prompt>` block at the top of the response.
+1. Show the card at the top of the response and write the full block to its file (The Card).
 2. On Document or Large-build work where uncertainty is still above 20% after
    the answers, or a gap-floor question is unanswered: ask the follow-up batch
    and stop; the deliverable waits for the answers.
 3. On Large-build work, run the Plan Step before any file changes.
-4. Otherwise execute the task guided by the block and deliver the output below it.
+4. Otherwise execute the task guided by the block and deliver the output below the card.
+5. Before the closeout: run the checks, then write the Result Lines.
 
 ## Feedback loop
 Found a missed edge case, a wrong-shaped output, or a rule that misfires?
@@ -683,8 +738,8 @@ above are authoritative on their own.
 This list is an index. Each rule's full statement lives in the section named, and
 the section wins on any difference.
 
-1. Block at the top of the response to every human-typed prompt that is not a
-   hard skip, in the closed schema → Output Rule, Trigger Rules.
+1. Card at the top of the response to every human-typed prompt that is not a hard skip,
+   with the full block in the closed schema one step away → Output Rule, Trigger Rules.
 2. Question count is channel × score with the gap floor: Chat 0–2, Document
    1–5, Large build 3–15 → Phase 0.B–D.
 3. Follow-up batch while uncertainty stays above 20% on Document and Large-build
@@ -692,7 +747,7 @@ the section wins on any difference.
 4. Memory inference penalty → Phase 0.C.
 5. A specialist skill's intake runs first; no double-intake → Phase 0.A.
 6. User override beats every rule here: a "just do it"-class phrase ends the
-   questions and the block still shows; a named count raises or lowers the cap
+   questions and the card still shows; a named count raises or lowers the cap
    → Phase 0.D.
 7. (Retired 2026-11-14: goal handoff removed.)
 8. End-of-turn closeout: when the user's standing instructions define a closeout
@@ -705,15 +760,16 @@ the section wins on any difference.
 11. Reviewer ordering on WRITING, COMMUNICATION, and DOCUMENT tasks: when a
     register reviewer runs it runs before writing-anti-ai, then one receipt line,
     `[writing: review <academic|casual|skipped> · anti-AI <verdict> · T<n>]`, goes under
-    the block in the response that carries the drafted prose (not above a draft
+    the card in the response that carries the drafted prose (not above a draft
     that does not exist yet).
 12. Eval Contract → its section.
 13. Long-Run Harness → its section.
 14. Depth Pass → its section.
 15. Scope and Check Lines on Document and Large-build blocks → its section.
 16. Plan Step (plan mode before edits on Large-build work) → its section.
+17. One result line per check, quoting the output that decided it → Eval Contract.
 
-Rules 9–16 are content gates: none of them changes whether the skill fires.
+Rules 9–17 are content gates: none of them changes whether the skill fires.
 
 ## Gotchas / Known Failure Modes
 

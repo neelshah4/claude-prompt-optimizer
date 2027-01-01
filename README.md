@@ -33,7 +33,15 @@ This skill spends a few lines up front instead. The cost is bounded and visible;
 
 ## What you see
 
-A block at the top of the response to each prompt you type that carries a task, with its own pass/fail eval built in:
+A three-line card at the top of the reply to each prompt you type that carries a task, 75 words at most:
+
+```markdown
+**Decided for you:** each choice made without asking that you might want to change.
+**How it's checked:** each check in everyday words, and what decides it.
+**Full instructions:** the path of the file that holds the full block.
+```
+
+The full block goes to a file in the session's scratchpad folder, and Claude works from it. Where there is no file tool, such as claude.ai chat, ask for the "full instructions" to see it. This is the block:
 
 ```xml
 <optimized_prompt>
@@ -45,9 +53,11 @@ A block at the top of the response to each prompt you type that carries a task, 
 </optimized_prompt>
 ```
 
-One element is conditional: `<examples>` appears only when a worked example sharpens the spec. `<assumptions>` lists what the block decided without asking, including anything taken from memory, so a wrong default is visible and one reply corrects it.
+One element is conditional: `<examples>` appears only when a worked example sharpens the spec. `<assumptions>` lists what the block decided without asking, including anything taken from memory, and the card repeats the ones you might want to change, so a wrong default is visible and one reply corrects it.
 
-**Every block carries an eval.** `<eval>` lists 1–3 yes/no checks that can be read off the output or a tool result ("script exits 0 on the sample", "≤ 300 words"), never a 1–5 quality scale, and the checks run as the last step of the work, with the tally stated in the closeout. At least one check names an outside judge, written `— judge: <what>`: something other than the model that made the output, such as a test run, a recompute from the raw data, a source fetched in the session, or a reviewer that did not write it. When no such judge exists, the block says so. When the thing being built runs again (a skill, prompt, agent, workflow, or pipeline), the mode is `hillclimb`: build cases from real use, split them into train and held-out test sets, change one thing per round, keep a change only when both sets improve, and stop after 2–3 flat rounds. The method follows Anthropic's post on automating eval design and hillclimbing; the full protocol is in `skills/prompt-optimizer/references/eval-hillclimb.md`.
+**Every block carries an eval.** `<eval>` lists 1–3 yes/no checks that can be read off the output or a tool result ("script exits 0 on the sample", "≤ 300 words"), never a 1–5 quality scale, and the checks run as the last step of the work, with one result line per check in the closeout (see below). At least one check names an outside judge, written `— judge: <what>`: something other than the model that made the output, such as a test run, a recompute from the raw data, a source fetched in the session, or a reviewer that did not write it. When no such judge exists, the block says so. When the thing being built runs again (a skill, prompt, agent, workflow, or pipeline), the mode is `hillclimb`: build cases from real use, split them into train and held-out test sets, change one thing per round, keep a change only when both sets improve, and stop after 2–3 flat rounds. The method follows Anthropic's post on automating eval design and hillclimbing; the full protocol is in `skills/prompt-optimizer/references/eval-hillclimb.md`.
+
+**Every finished job shows its results.** The closeout gives one line per check, starting `Passed:`, `Failed:`, `Not run:` or `Still running:`. After `Passed:` it quotes the output that decided the check, copied exactly: ``- Passed: all tests pass (`34 passed in 1.20s`)``. The Stop hook compares those lines with what ran and sends a mismatch back once. A chat answer that built, changed or sent nothing has no result lines.
 
 **Two content gates on larger work.** On Document and Large-build tasks the block's `<goal>` also states, one line each, what stays untouched (including any file or check that decides whether the work passes) and the plausible wrong reading of the request that the spec rules out; the `<eval>` checks are written as a user of the result would run them, and a blocker or a check that looks wrong is reported rather than worked around. On Large-build work only, after the intake answers, the skill then calls `EnterPlanMode` and presents the plan through `ExitPlanMode`, so file edits are held until you approve it; unattended runs (scheduled, headless, background, subagent) write the plan to a plan file and proceed. Neither gate changes whether the skill fires.
 
@@ -187,7 +197,7 @@ The document 13–15 cell asks exactly one question, and it is not a gap questio
 
 **The memory penalty.** A dimension that scores well only because Claude remembers a past conversation is downgraded (3→2, 2→1). You may be starting something new, and memory-based confidence is the kind that produces a fluent answer to last week's question.
 
-**Overrides always win.** "Just do it", "you decide", "proceed" drop the count to zero — but the block still appears. "Ask me 5–10" raises the cap.
+**Overrides always win.** "Just do it", "you decide", "proceed" drop the count to zero — but the card still appears. "Ask me 5–10" raises the cap.
 
 ---
 
@@ -199,7 +209,7 @@ Every dimension scoring below 3 is fixed **in the same pass**. Fixing one at a t
 
 It stops when all five score 3, when a pass yields no material gain, at three passes, or when **capped**: a dimension cannot reach 3 because the required input is absent and inventing it would fabricate. A capped stop is not convergence. It names the missing input as an `<inputs>` placeholder and asks, rather than shipping a thin block that hides the gap.
 
-You never see the intermediate passes. Only the final block.
+You never see the intermediate passes. The card shows what was decided, and the file holds the final block.
 
 ---
 
@@ -211,9 +221,9 @@ Two hooks ship in `hooks/`, wired automatically through `hooks/hooks.json`, with
 
 Two behaviors matter for non-human events and short prompts. First, the hook stays silent when the prompt opens with a marker the harness writes onto the user channel (a task notification, a subagent hand-back, a compaction summary, a scheduled-task start, a side-session or CI event, a cross-session message from a peer session, a side-session hand-off, local-command output). It also stays silent when the hook payload itself names a non-human origin (a peer or task-notification origin, or a compaction summary). Markers are matched only against the opening of the prompt, including the task-notification, system-notification and local-command markers, which before 2026.11.27 matched anywhere in a prompt, so a person who quotes one mid-message gets the normal behavior. The matching lives in `hooks/harness_event.py`; if that file is missing or raises, the hook falls back to its own prompt extraction and behaves as before. Second, for a prompt of 15 words or fewer in one sentence, the status and single-command tests run before the content-verb match, so a filename that contains a verb stem ("rename draft_v2.docx to final.docx") or a status question that contains one ("is the model running") no longer injects. A stem anywhere outside a path-like token still injects.
 
-**`prompt-optimizer-stop-check.sh`** — `Stop`. A precision backstop that blocks a finished turn only on high-confidence misses: an attachment-led ask, a pasted plan, or a long content-verb prompt with no block produced. It cannot reproduce the soft skips and does not try. On a long session the opening prompt may lie before the last 4 MB of the transcript, so the hook widens its read window (4 MB, then 16 MB, then 64 MB) until it finds the prompt that started the turn; past 64 MB, or on any error, it allows the stop. A transcript of 4 MB or less is read whole.
+**`prompt-optimizer-stop-check.sh`** — `Stop`. A precision backstop that blocks a finished turn only on high-confidence misses: an attachment-led ask, a pasted plan, or a long content-verb prompt with no block produced, in the reply or in a file. It also sends back a filed block whose card was not shown, and, through `check_claims.py`, a result line that does not match the session record: a pass with no quoted output, a quote no tool returned, output that shows a failure, or a number the quote does not hold. It cannot tell whether a line overstates output that is real. A reply is sent back at most once; if the second version still has a false claim, you see a one-line warning. It cannot reproduce the soft skips and does not try. On a long session the opening prompt may lie before the last 4 MB of the transcript, so the hook widens its read window (4 MB, then 16 MB, then 64 MB) until it finds the prompt that started the turn; past 64 MB, or on any error, it allows the stop. A transcript of 4 MB or less is read whole.
 
-**Closeout and receipt.** The skill's closeout rule defers to the standing instructions of the person using it: when they define a closeout format, the turn ends in that format; otherwise it ends in one or two sentences. When a setup runs a register reviewer and a writing pass after the drafted prose, the skill expects one receipt line under the block rather than two.
+**Closeout and receipt.** The skill's closeout rule defers to the standing instructions of the person using it: when they define a closeout format, the turn ends in that format; otherwise it ends in one or two sentences. When a setup runs a register reviewer and a writing pass after the drafted prose, the skill expects one receipt line under the card rather than two.
 
 **Tests.** `hooks/tests/` holds fixtures for both hooks. Run them from the repository root:
 
@@ -221,6 +231,7 @@ Two behaviors matter for non-human events and short prompts. First, the hook sta
 python3 hooks/tests/prompt_optimizer_hook_fixtures.py
 python3 hooks/tests/prefilter_failopen.py
 python3 hooks/tests/stop_hook_tail_fixtures.py
+python3 hooks/tests/claim_check_fixtures.py
 ```
 
 **The three-way contract.** The skill's skip list, the nudge hook's pre-filter, and the Stop hook's block conditions must move together. Change one without the others and the guarantee breaks. If you fork this, honor that or delete the hooks.
@@ -253,7 +264,7 @@ These are the instruction-writing moves the skill applies when it drafts a block
 
 ## Tuning it for your work
 
-**The skip list is the main dial.** It lives in `skills/prompt-optimizer/SKILL.md`. Loosen it and the block appears more often; tighten it and you get fewer, better-targeted blocks. The shipped bias treats under-firing as the worse failure — invert that if the block becomes noise for you.
+**The skip list is the main dial.** It lives in `skills/prompt-optimizer/SKILL.md`. Loosen it and the card appears more often; tighten it and you get fewer, better-targeted blocks. The shipped bias treats under-firing as the worse failure — invert that if the card becomes noise for you.
 
 **The question banks are the least general part.** `references/question-banks.md` holds per-task-type banks written for academic and clinical work: manuscripts, grants, presentations, clinical consults. If you work in another domain, rewrite these first. Everything else transfers unchanged.
 
@@ -271,7 +282,7 @@ These are the instruction-writing moves the skill applies when it drafts a block
 
 **It asked five questions and I just wanted a quick answer.** Say "just do it". The count drops to zero immediately and it proceeds with assumptions stated.
 
-**It shows a block on my follow-ups.** Since 2026.11.14 that is intended for a follow-up of 25 words or more that carries answers, decisions or new instructions. Pure continuations and micro-edits under 25 words get none; a block on one of those is an over-fire, so report it.
+**It shows a card on my follow-ups.** Since 2026.11.14 that is intended for a follow-up of 25 words or more that carries answers, decisions or new instructions. Pure continuations and micro-edits under 25 words get none; a block on one of those is an over-fire, so report it.
 
 **A skill I don't have is named in a handoff.** Harmless — the row is inert. Tell it to proceed inline.
 
@@ -303,7 +314,7 @@ If you want real scored optimization, use DSPy or GEPA directly. This is a human
 
 ## Version
 
-`2026.12.23`, matching the skill's `lastReviewed: 2026-12-23`. This project uses calendar versioning because the skill itself is date-versioned. See [CHANGELOG.md](CHANGELOG.md).
+`2027.1.1`, matching the skill's `lastReviewed: 2027-01-01`. This project uses calendar versioning because the skill itself is date-versioned. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 
