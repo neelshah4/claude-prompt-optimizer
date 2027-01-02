@@ -18,7 +18,7 @@
 # including anything ambiguous, long, multi-clause, or containing a content-production verb
 # — injects. This gate is a strict, conservative SUBSET of the skill's own Skip list (see
 # prompt-optimizer/SKILL.md); the skill still enforces the remaining skip categories
-# (single-fact lookups, bare definitions, in-prompt continuations, block-would-exceed-answer)
+# (single-fact lookups, bare definitions, in-prompt continuations)
 # in-context, not the hook. False negatives (failing to inject on a real task) are far worse
 # than false positives, so parse failures and empty prompts fall open to INJECT.
 
@@ -38,7 +38,7 @@ fi
 
 emit() {
   cat <<'JSON'
-{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"[prompt-optimizer] Invoke the prompt-optimizer skill first on every human-typed prompt unless it matches a Skip category (greeting, bare ack, bare yes/no, status check, single deterministic command, pure continuation or micro-edit under 25 words, single-fact lookup, bare definition, block longer than the answer). A follow-up of 25 words or more that carries answers, decisions or new instructions fires. Write the full optimized_prompt block to a scratchpad file, then open the reply that ends the turn with its card, above the result: three lines starting **Decided for you:**, **How it's checked:**, **Full instructions:** (the file path). On a job that built, changed or sent something, close with one line per check starting Passed:, Failed:, Not run: or Still running:, each pass quoting its real output in backticks. When uncertain, fire."}}
+{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"[prompt-optimizer] Invoke the prompt-optimizer skill first on every human-typed prompt unless it matches a Skip category (greeting, bare ack, bare yes/no, status check, single deterministic command, pure continuation or micro-edit under 25 words, single-fact lookup, bare definition). A short answer is not a reason to skip: the block goes to a file, so a brief explanation, email, rewrite or recommendation still gets one and its card. A follow-up of 25 words or more that carries answers, decisions or new instructions fires. Write the full optimized_prompt block to a scratchpad file, then open the reply that ends the turn with its card, above the result: three lines starting **Decided for you:**, **How it's checked:**, **Full instructions:** (the file path). On a job that built, changed or sent something, close with one line per check starting Passed:, Failed:, Not run: or Still running:, each pass quoting its real output in backticks. When uncertain, fire."}}
 JSON
 }
 

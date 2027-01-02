@@ -90,11 +90,8 @@ Discipline is not maximalism.
 
 - A check is a shell command, not a re-read of everything already written.
 - Evidence is the deciding lines, never a full log.
-- The contract adds one sharpened step and no standalone boilerplate. If it would push the
-  block past the answer it precedes, the ask was trivial and the gate should not have
-  fired.
-- The sharpened final step does not count toward the block-would-exceed-answer guard,
-  which is evaluated against the base block.
+- The contract adds one sharpened step and no standalone boilerplate. On a very
+  small ask the gate should not have fired at all if the step adds nothing to check.
 
 ## Long-run harness
 

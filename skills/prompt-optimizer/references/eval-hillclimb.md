@@ -105,6 +105,23 @@ effort); harness code last.
   Discussion found the score-blind reviser with a claim-strength veto cut judge-counted
   overclaims from 3.75 to 0.1, against 3.1 for the score-visible loop.
 
+## Controls that invalidate a run when skipped
+
+- **Treatment given.** In an on/off comparison, confirm from the transcript that the skill ran
+  in every "on" answer and in no "off" answer, and that each answer finished, before anyone
+  scores it. Redo a pair that fails this; do not score it.
+- **Right version.** An agent file edited in this session can still launch as its old copy.
+  Re-test it from a fresh session and confirm the run read the reference files it depends on.
+- **Nothing from the future.** A test on a past case shows the checker only what existed then.
+  Hide memory notes, logs and later drafts that hold the answer.
+- **Definition before measurement.** When a score rests on categories someone else owns, have
+  that person label real examples first; then count.
+- **Two models, one prompt.** A wording change can help one model and hurt another. For a prompt
+  that runs on two, keep it only when neither gets worse, and name the exact pattern to avoid
+  rather than restating the rule.
+- **Permission and autonomy wording.** Test it with blind judges and planted unsafe cases before
+  it is installed; its author cannot see what it lets through.
+
 ## Worked shapes
 
 - **Cost climb (from the post):** a support-ticket classifier on 44 cases (30 train, 14

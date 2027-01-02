@@ -169,7 +169,7 @@ Length alone is necessary, not sufficient. A four-sentence status check does not
 4. **Dense clinical consults** — fires through the specialist handoff.
 5. **Short but substantive** — "give me a one-sentence hypothesis and where to put it in the aims."
 
-**Skip categories override everything.** Greetings; bare acknowledgments; single-fact lookups with no synthesis; bare yes/no; bare definitions; status and verification checks; single deterministic commands; background-task notifications and other turns no person started (agent reports, compaction summaries, scheduled-task starts); pure continuations and micro-edits under 25 words; and any case where the block would run longer than the answer. A follow-up of 25 words or more that carries answers, decisions or new instructions gets its own block, which compiles them into the working spec.
+**Skip categories override everything.** Greetings; bare acknowledgments; single-fact lookups with no synthesis; bare yes/no; bare definitions; status and verification checks; single deterministic commands; background-task notifications and other turns no person started (agent reports, compaction summaries, scheduled-task starts); and pure continuations and micro-edits under 25 words. A short answer is not a skip: the block goes to a file, so a brief email or rewrite still gets its card. A follow-up of 25 words or more that carries answers, decisions or new instructions gets its own block, which compiles them into the working spec.
 
 **When genuinely ambiguous, it fires.** A superfluous block costs a few lines. A missed one costs the whole optimization. Only the hard skips survive ambiguity.
 
@@ -278,7 +278,7 @@ These are the instruction-writing moves the skill applies when it drafts a block
 
 **It never fires.** Check the hooks installed. `/plugin list` should show the plugin; the nudge hook and `harness_event.py` need to be reachable at `${CLAUDE_PLUGIN_ROOT}/hooks/`.
 
-**The block is longer than the answer.** That is the trivial-Chat guard failing. It should have skipped. Worth an issue with the prompt that caused it.
+**The block is longer than the answer.** That is normal since 2027.1.2. The block is in a file, and the reply shows only the card, 75 words at most.
 
 **It asked five questions and I just wanted a quick answer.** Say "just do it". The count drops to zero immediately and it proceeds with assumptions stated.
 
@@ -314,7 +314,7 @@ If you want real scored optimization, use DSPy or GEPA directly. This is a human
 
 ## Version
 
-`2027.1.1`, matching the skill's `lastReviewed: 2027-01-01`. This project uses calendar versioning because the skill itself is date-versioned. See [CHANGELOG.md](CHANGELOG.md).
+`2027.1.2`, matching the skill's `lastReviewed: 2027-01-01`. This project uses calendar versioning because the skill itself is date-versioned. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 

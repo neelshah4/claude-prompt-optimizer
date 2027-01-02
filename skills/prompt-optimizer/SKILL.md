@@ -13,7 +13,7 @@ description: >-
   checks; deterministic file/tool commands; non-human events; pure
   continuations and micro-edits under 25 words (resume, continue, make the Nth
   shorter), while a follow-up of 25 words or more with answers, decisions or
-  new instructions fires; or a block longer than the answer. Emits a prompt
+  new instructions fires. A short answer is no reason to skip. Emits a prompt
   block with a built-in eval. Supersedes any bundled/upstream variant.
 lastReviewed: 2027-01-01
 ---
@@ -125,9 +125,9 @@ block in the reply or in the file, not a self-check.
 only when its gate fires. Never substitute `<task>`,
 `<context>`, `<constraints>`, or any other tag; never drop `<inputs>` (use
 literal "none"), `<goal>`, `<assumptions>` (use literal "none"), or `<eval>` (one line on a trivial ask). Keep `<goal>` to a few lines on trivial Chat
-asks. If the whole block would run longer than the answer itself, that's a
-signal the prompt was trivial: skip the block (and likely the skill) rather than
-bloating a short reply.
+asks. The block goes to a file, so its length costs the reader nothing: a block that
+runs longer than the answer is normal on a short draft, rewrite, explanation or
+recommendation, and is never a reason to skip it or the card.
 
 ## Trigger Rules
 
@@ -204,9 +204,11 @@ category is otherwise narrow; borderline-substantive prompts fire.
   block compiles them into the working spec; so does a continuation that
   introduces new substantive work ("resume, and now also draft the
   discussion").
-- **Block-would-exceed-answer.** If the optimized block would run longer than the
-  answer itself, the ask is trivial; skip the block (and usually the skill). This
-  is the trivial-Chat guard: a one-line reply does not need a full frame.
+
+Not a skip category: a short answer. A 90-word email, a one-sentence rewrite or a brief
+recommendation still carries decisions the user would want to see, so it gets a short
+block in a file and the card. (Until v2027.1.1 a block longer than the answer was
+skipped, because the whole block was printed in the reply.)
 
 **Tiebreaker** (applies only after no skip matches): when a prompt could plausibly
 be either substantive or trivial, treat it as substantive and FIRE. This is the
@@ -216,7 +218,7 @@ whole optimization. Only the SACRED hard skips survive ambiguity: pure
 greeting, bare ack, bare yes/no, pure status check, single deterministic
 command, background-task or other non-human event, and pure continuation or
 micro-edit under 25 words. The soft
-categories (single-fact lookup, bare definition, block-would-exceed-answer)
+categories (single-fact lookup, bare definition)
 still exist but lose every tie.
 
 ## Core Workflow
@@ -532,8 +534,7 @@ task needed fails Economy, so re-tighten it in the same pass.
 
 **Explicit cue.** When the user asks for a deeper version of a task or poses these four
 questions, the pass runs on any channel, and the four answers go directly below the card,
-one or two lines each, with the block itself printed under them. The block is then the rewritten prompt the user asked for, so the
-block-would-exceed-answer guard does not apply. Without the cue the pass is silent and
+one or two lines each, with the block itself printed under them. The block is then the rewritten prompt the user asked for. Without the cue the pass is silent and
 only its results show.
 
 ### Completion Contract
@@ -572,8 +573,7 @@ still a pure continuation.
    legitimate, silent sampling is not.
 
 **Economy.** The contract adds no standalone boilerplate, only the final step's
-countable wording, which the refine loop must not compress away and which does not
-count toward the block-would-exceed-answer guard.
+countable wording, which the refine loop must not compress away.
 
 Read `references/completion-discipline.md` when the run is long, multi-artifact, or
 orchestrated.
@@ -677,8 +677,7 @@ whether the skill fires. Full protocol: `references/eval-hillclimb.md`.
 - **Guards.** Never paste failure or case text into the surface being tuned; the system
   under test never sees reference answers; no harness hack that only satisfies the eval.
 - **Economy.** On a trivial Chat ask `<eval>` is one line ("check: answer names the
-  dose and its source"). It is exempt from the Economy pass and does not count toward the
-  block-would-exceed-answer guard.
+  dose and its source"). It is exempt from the Economy pass.
 
 ### Scope and Check Lines
 

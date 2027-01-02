@@ -5,6 +5,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning is calendar-based (`YYYY.M.D`), matching the skill's own dated version
 string rather than imposing a semantic version it does not have.
 
+## [2027.1.2] - 2027-01-01
+
+### Added
+- `references/eval-hillclimb.md` lists six controls that invalidate an eval run when skipped, such as confirming that the skill ran in every "on" answer.
+
+### Fixed
+- The card no longer goes missing on short answers. The skip category "block longer than the answer" is removed from the skill, the nudge and the Stop hook's message. It dated from when the whole block was printed in the reply, and it let most chat questions through without a card.
+- The claim check no longer sends back a true line saying that a test caught a deliberately wrong version and quoting that failure.
+
+### Tested
+- Fresh macOS sessions on short chat requests: the card showed in 1 of 7 before the change and in 12 of 12 after, six of them new prompts.
+- Five new hook test cases. Four of them fail on 2027.1.1; the fifth checks that a real failure called a pass is still sent back.
+- No change to the schema or the question counts.
+
 ## [2027.1.1] - 2027-01-01
 
 ### Changed

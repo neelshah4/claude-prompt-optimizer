@@ -5,6 +5,14 @@ disclosure). Entries are historical records, reproduced verbatim: they describe 
 past pass did and are NOT current instructions. Do not edit a past entry to match
 current behavior.
 
+## Short answers get the card (2027-01-01, v2027.1.2)
+
+The skip category "block longer than the answer" is gone from the skill, the nudge and the Stop hook's message. It dated
+     from when the whole block was printed. Once the block went to a file, the rule excused most chat answers from the
+     card. The claim check now accepts a passed line that says a test caught a deliberately wrong version, copy, variant,
+     stub or change, and quotes that failure. `references/eval-hillclimb.md` gains "Controls that invalidate a run when
+     skipped".
+
 ## Card in place of the block, result lines, claim check (2027-01-01, v2027.1.1)
 
 The full block is written to a file and the reply opens with a three-line card, 75 words at most. Each `<eval>` check

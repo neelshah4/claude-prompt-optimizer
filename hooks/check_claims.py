@@ -244,7 +244,9 @@ def review(entries, final_text):
         plain_rest = TICK.sub(" ", rest)
         meant = (re.search(r"\bfail\w*\b.{0,60}\b(?:old|before|unfixed|planted|original|previous|broken)\b", plain_rest, re.I)
                  or re.search(r"\b(?:old|unfixed|planted|original|previous|broken)\b.{0,60}\bfail", plain_rest, re.I)
-                 or re.search(r"\bcatch\w*\b.{0,40}\b(?:bug|fault|error|mistake|problem)s?\b", plain_rest, re.I))
+                 or re.search(r"\bcatch\w*\b.{0,40}\b(?:bug|fault|error|mistake|problem)s?\b", plain_rest, re.I)
+                 # A check that catches a deliberately wrong copy is meant to show a failure ("catches a version that sorts in place").
+                 or re.search(r"\b(?:catches|caught|rejects|rejected)\s+(?:an?|the|every|each)\s+(?:[\w'-]+\s+){0,3}(?:version|copy|variant|stub|change)\b", plain_rest, re.I))
         if bad and not meant and (len(bad) == len(quotes) or not EXPECTED.search(TICK.sub(" ", rest))) and not BEFORE_AFTER.search(bad[0]):
             problems.append('"%s" is marked passed but the quoted output shows a failure' % label)
             continue

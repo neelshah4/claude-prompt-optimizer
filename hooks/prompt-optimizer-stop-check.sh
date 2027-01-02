@@ -8,7 +8,7 @@
 #     produced. A turn started by a non-human entry (task notification, subagent hand-back,
 #     compaction summary, scheduled-task start, side-sessions or ci-monitor event) is never
 #     blocked. It CANNOT reproduce the skill's soft skips
-#     (single-fact lookup, definition, block-would-exceed-answer) or its deferred-block turns
+#     (single-fact lookup, definition) or its deferred-block turns
 #     (clarifying questions, dispatch, plan mode), so it does NOT try: it FAILS OPEN (exit 0,
 #     no block) on every ambiguity, missing field, unreadable transcript, or parse error. Net
 #     false-block surface is ~zero; it still catches the two biggest measured miss clusters.
@@ -352,7 +352,7 @@ try:
         reason = ("This turn's human-typed prompt looks like a task (attachment-led, a pasted plan, or 25 words or more) but no "
                   "valid optimized_prompt block (closed schema: role, inputs, goal, assumptions, eval) was produced. Write the optimized_prompt "
                   "block to a scratchpad file per the prompt-optimizer skill and open your continued response with its card — "
-                  "or, if a skip category genuinely applies, state which one in one line and finish.")
+                  "or, if a skip category genuinely applies, state which one in one line and finish. A short answer is not a skip category: the block goes to a file.")
         # Compact separators to match target-artifacts.md §B verbatim ({"decision":"block",...}).
         # (target-artifacts.md is archived, not live — see
         # (internal backup, not published)/target-artifacts.md.)

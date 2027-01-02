@@ -203,5 +203,13 @@ case_block("attachment-led prompt still blocks", [U("@notes.md summarize"), A(NO
 case_allow("single-interrogative lookup over 25 words still fails open",
            [U("what is the standard first line vasopressor dose range that a pediatric intensivist would use for fluid refractory septic shock in a school age child on a ward?"), A(NOBLOCK)])
 
+# A short answer is not a reason to skip: the block goes to a file (v2027.1.2).
+rc, out = nudge("Draft a short email asking who can swap a Saturday shift.")
+check("nudge no longer offers 'block longer than the answer' as a skip", "longer than the answer" not in out and "short answer is not a reason to skip" in out)
+rc, blocked, out = stop([U(w25), A(NOBLOCK)], last=NOBLOCK)
+check("stop message says a short answer is not a skip category", "short answer is not a skip category" in str(out), str(out)[:120])
+skill = open(os.path.join(HOOKS, "..", "skills", "prompt-optimizer", "SKILL.md"), encoding="utf-8").read()
+check("SKILL.md lists no block-longer-than-answer skip", "exceed-answer" not in skill and "or a block longer than the answer" not in skill)
+
 print("%d checks, FAILURES: %d" % (n, bad))
 sys.exit(1 if bad else 0)
